@@ -1,1099 +1,616 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>KF-SCAN | Dashboard Premium</title>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFC-e Scanner para Google Sheets</title>
+    <!-- Bibliotecas Necessárias -->
     <script src="https://unpkg.com/html5-qrcode"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="https://apis.google.com/js/api.js" async defer></script>
     
     <style>
         :root {
-            --gold: #D4AF37;
-            --gold-light: #F2D472;
-            --gold-dark: #996515;
-            --black: #050505;
-            --card-bg: rgba(30, 30, 30, 0.7);
-            --text-gray: #b0b0b0;
-            --glass-border: rgba(212, 175, 55, 0.15);
+            --primary: #2ecc71;
+            --primary-dark: #27ae60;
+            --secondary: #4a90e2;
+            --dark: #2c3e50;
+            --light: #f8f9fa;
+            --gray: #95a5a6;
+            --danger: #e74c3c;
         }
 
         body {
-            background-color: var(--black);
-            background-image: 
-                radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.05) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 40%);
-            color: white;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f0f3f8;
+            color: var(--dark);
             margin: 0;
             padding: 0;
-            overflow-x: hidden;
-            min-height: 100vh;
         }
 
-        .header {
-            text-align: center;
-            padding: 50px 20px 30px;
-            background: linear-gradient(to bottom, rgba(15,15,15,1), transparent);
+        .navbar {
+            background-color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        .logo-container {
-            width: 140px;
-            height: 140px;
-            margin: 0 auto 20px;
-            border-radius: 50%;
-            position: relative;
-            padding: 4px;
-            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
-            animation: float 4s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        .logo-container img {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            background: var(--black);
+        .brand {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .container {
-            width: 90%;
-            max-width: 450px;
-            margin: 0 auto;
-            padding-bottom: 40px;
+            max-width: 700px;
+            margin: 30px auto;
+            padding: 0 20px;
+            box-sizing: border-box;
         }
 
         .card {
-            background: var(--card-bg);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border: 1px solid var(--glass-border);
-            border-radius: 28px;
-            padding: 25px;
-            margin-bottom: 25px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
-            transition: transform 0.3s ease;
-        }
-
-        h2 { 
-            color: var(--gold); 
-            font-size: 1rem; 
-            margin-top: 0; 
-            text-transform: uppercase; 
-            letter-spacing: 2px;
-            font-weight: 800;
-            border-bottom: 1px solid var(--glass-border);
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-        }
-
-        label { 
-            color: var(--gold-light); 
-            font-size: 0.7rem; 
-            font-weight: 700; 
-            text-transform: uppercase; 
-            display: block; 
-            margin-bottom: 8px;
-            letter-spacing: 1px;
-        }
-        
-        select, input {
-            width: 100%;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: #fff;
-            padding: 16px;
-            border-radius: 16px;
-            margin-bottom: 18px;
-            font-size: 1rem;
-            box-sizing: border-box;
-            font-family: 'Outfit', sans-serif;
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
             transition: all 0.3s ease;
         }
 
-        select:focus, input:focus {
-            outline: none;
-            border-color: var(--gold);
-            background: rgba(255,255,255,0.08);
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
-        }
-
-        .market-group {
-            display: flex;
-            gap: 12px;
-            align-items: flex-start;
-        }
-
-        .btn-add-market {
-            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-            border: none;
-            color: #000;
-            padding: 0 18px;
-            height: 54px;
-            border-radius: 16px;
-            cursor: pointer;
-            font-weight: 800;
-            font-size: 1.5rem;
+        .card-title {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.15rem;
             display: flex;
             align-items: center;
-            justify-content: center;
-            transition: transform 0.2s ease;
+            gap: 10px;
+            color: var(--dark);
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 10px;
         }
 
-        .btn-add-market:active { transform: scale(0.95); }
-
-        .btn-main {
-            background: linear-gradient(135deg, var(--gold), var(--gold-light));
-            color: #000;
+        .btn {
             border: none;
-            padding: 20px;
-            border-radius: 20px;
-            font-weight: 800;
-            text-transform: uppercase;
-            width: 100%;
+            padding: 12px 20px;
+            font-size: 1rem;
+            border-radius: 8px;
             cursor: pointer;
-            margin-bottom: 15px;
-            letter-spacing: 1px;
-            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.2);
-            transition: all 0.3s ease;
-        }
-
-        .btn-main:active { transform: scale(0.98); }
-
-        .btn-outline {
-            background: transparent;
-            border: 1.5px solid var(--gold);
-            color: var(--gold);
-            padding: 18px;
-            border-radius: 20px;
-            font-weight: 700;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
             width: 100%;
-            cursor: pointer;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: all 0.3s ease;
+            transition: background 0.2s, transform 0.1s;
         }
 
-        .btn-outline:hover {
-            background: rgba(212, 175, 55, 0.05);
-        }
+        .btn:active { transform: scale(0.98); }
+        .btn-google { background-color: #ffffff; color: #757575; border: 1px solid #ddd; }
+        .btn-google:hover { background-color: #f7f7f7; }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-dark); }
+        .btn-secondary { background-color: var(--secondary); color: white; }
+        .btn-danger { background-color: var(--danger); color: white; }
 
         #reader {
             width: 100%;
-            border-radius: 24px;
+            border-radius: 8px;
             overflow: hidden;
-            border: 2px solid var(--gold);
-            margin-bottom: 25px;
-            display: none;
-            box-shadow: 0 0 40px rgba(212, 175, 55, 0.3);
+            border: none !important;
         }
 
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
+        textarea {
+            width: 100%;
+            height: 150px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            box-sizing: border-box;
+            background-color: #fafbfc;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background-color: #white;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .status-disconnected { background-color: #fee2e2; color: #ef4444; }
+        .status-connected { background-color: #dcfce7; color: #15803d; }
+
+        .link-sefaz {
+            display: block;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 14px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            text-decoration: none;
+            margin-top: 15px;
+            border: 1px dashed #0284c7;
+        }
+
+        /* Tabela de Preview */
+        .table-responsive {
+            overflow-x: auto;
             margin-top: 15px;
         }
-
-        .stat-box {
-            background: rgba(0,0,0,0.3);
-            padding: 18px;
-            border-radius: 20px;
-            text-align: center;
-            border: 1px solid var(--glass-border);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .stat-box::after {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 4px;
-            background: linear-gradient(90deg, var(--gold), transparent);
-        }
-
-        .stat-val { font-size: 1.2rem; font-weight: 800; color: white; margin-bottom: 4px; }
-        .stat-label { font-size: 0.65rem; color: var(--gold); text-transform: uppercase; font-weight: 700; letter-spacing: 1px; }
-
-        .hidden { display: none; }
-
-        /* QR Result Screen */
-        .nfe-result-card {
-            background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(0,0,0,0.5));
-            border: 1.5px solid rgba(212,175,55,0.35);
-            border-radius: 24px;
-            padding: 24px;
-            margin-bottom: 16px;
-        }
-        .nfe-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            font-size: 0.9rem;
-        }
-        .nfe-row:last-child { border-bottom: none; }
-        .nfe-row-label { color: var(--text-gray); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; }
-        .nfe-row-value { color: white; font-weight: 700; text-align: right; max-width: 65%; word-break: break-all; }
-        .nfe-total-val { color: var(--gold); font-size: 1.4rem; font-weight: 800; }
-        .badge-nfe {
-            display: inline-block;
-            background: rgba(212,175,55,0.15);
-            border: 1px solid var(--gold);
-            color: var(--gold);
-            border-radius: 20px;
-            padding: 4px 14px;
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            margin-bottom: 16px;
-        }
-        .btn-link {
-            background: transparent;
-            border: 1.5px solid #217346;
-            color: #4CAF50;
-            padding: 16px;
-            border-radius: 20px;
-            font-weight: 700;
-            width: 100%;
-            cursor: pointer;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: all 0.3s ease;
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.9rem;
-        }
-        .btn-link:hover { background: rgba(76,175,80,0.08); }
-        /* Items Review Table */
-        .items-review-table {
+        table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.82rem;
-            margin-bottom: 16px;
+            font-size: 0.9rem;
         }
-        .items-review-table th {
-            color: var(--gold);
-            text-transform: uppercase;
-            font-size: 0.65rem;
-            letter-spacing: 1px;
-            padding: 8px 6px;
-            border-bottom: 1px solid rgba(212,175,55,0.2);
-            text-align: left;
-        }
-        .items-review-table td {
-            padding: 10px 6px;
-            border-bottom: 1px solid rgba(255,255,255,0.04);
-            vertical-align: middle;
-        }
-        .items-review-table tr:last-child td { border-bottom: none; }
-        .items-review-table tr:hover td { background: rgba(255,255,255,0.03); }
-        .item-nome-cell { color: #fff; font-weight: 600; max-width: 130px; word-break: break-word; }
-        .item-val-cell { color: var(--gold-light); font-weight: 700; text-align: right; white-space: nowrap; }
-        .item-qtd-cell { color: var(--text-gray); text-align: center; }
-        .destino-toggle {
-            display: flex;
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid rgba(212,175,55,0.3);
-            font-size: 0.65rem;
-            font-weight: 800;
-            min-width: 80px;
-        }
-        .destino-toggle button {
-            flex: 1;
-            padding: 5px 4px;
-            border: none;
-            background: transparent;
-            color: var(--text-gray);
-            cursor: pointer;
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.65rem;
-            font-weight: 800;
-            transition: all 0.2s;
-        }
-        .destino-toggle button.active-loja {
-            background: var(--gold);
-            color: #000;
-        }
-        .destino-toggle button.active-casa {
-            background: #4a9eff;
-            color: #000;
-        }
-        .review-summary {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(0,0,0,0.3);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            padding: 14px 18px;
-            margin-bottom: 16px;
-        }
-        .review-summary-label { color: var(--text-gray); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; }
-        .review-summary-value { color: var(--gold); font-size: 1.1rem; font-weight: 800; }
-        .import-loading {
-            text-align: center;
-            padding: 30px 20px;
-            color: var(--text-gray);
-        }
-        .import-loading .spinner {
-            width: 40px; height: 40px;
-            border: 3px solid rgba(212,175,55,0.2);
-            border-top-color: var(--gold);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin: 0 auto 16px;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .global-destino-bar {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 14px;
-            align-items: center;
-        }
-        .global-destino-bar span { color: var(--text-gray); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; }
-        .btn-global {
-            flex: 1;
-            padding: 8px;
-            border-radius: 10px;
-            border: 1px solid rgba(212,175,55,0.3);
-            background: transparent;
-            color: var(--text-gray);
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.7rem;
-            font-weight: 800;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .btn-global:hover { background: rgba(212,175,55,0.1); color: var(--gold); }
-
-        .scan-pulse {
-            animation: scanPulse 1.5s ease-in-out infinite;
-        }
-        @keyframes scanPulse {
-            0%, 100% { box-shadow: 0 0 20px rgba(212,175,55,0.2); }
-            50% { box-shadow: 0 0 40px rgba(212,175,55,0.5); }
-        }
-
-        /* Customizações SweetAlert2 para Tema Escuro */
-        .swal2-popup {
-            background: #151515 !important;
-            border: 1px solid var(--glass-border) !important;
-            border-radius: 24px !important;
-            color: white !important;
-        }
-        .swal2-title {
-            color: var(--gold) !important;
-            font-family: 'Outfit', sans-serif !important;
-            font-weight: 800 !important;
-        }
-        .swal2-html-container {
-            color: #ddd !important;
-        }
-        .swal2-input {
-            background: rgba(255,255,255,0.05) !important;
-            border: 1px solid rgba(255,255,255,0.1) !important;
-            color: white !important;
-            border-radius: 12px !important;
-            height: 50px !important;
-            font-family: 'Outfit', sans-serif !important;
-        }
-        .swal2-input:focus {
-            border-color: var(--gold) !important;
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2) !important;
-            outline: none !important;
-        }
-        .swal2-confirm {
-            background: var(--gold) !important;
-            color: black !important;
-            font-weight: 800 !important;
-            border-radius: 12px !important;
-            text-transform: uppercase !important;
-        }
-        .swal2-cancel {
-            border-radius: 12px !important;
-            text-transform: uppercase !important;
-        }
-
-        /* Estilo para o Dropdown do Select */
-        select option {
-            background: #151515;
-            color: white;
+        th, td {
             padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
         }
+        th { background-color: var(--light); color: var(--dark); }
 
-        /* Ajuste para Flatpickr no tema escuro */
-        .flatpickr-calendar {
-            background: #151515 !important;
-            border: 1px solid var(--glass-border) !important;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5) !important;
-            color: white !important;
+        .hidden { display: none !important; }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
         }
-        .flatpickr-day { color: white !important; }
-        .flatpickr-day:hover, .flatpickr-day.prevMonthDay:hover, .flatpickr-day.nextMonthDay:hover {
-            background: var(--gold-dark) !important;
-            border-color: var(--gold-dark) !important;
-        }
-        .flatpickr-day.selected {
-            background: var(--gold) !important;
-            border-color: var(--gold) !important;
-            color: black !important;
-        }
-        .flatpickr-month, .flatpickr-weekday {
-            color: var(--gold) !important;
-            fill: var(--gold) !important;
-        }
-        .flatpickr-current-month .flatpickr-monthDropdown-months {
-            background: #151515 !important;
-            color: white !important;
-        }
-        span.flatpickr-weekday { color: var(--gold-light) !important; }
+        .alert-info { background-color: #e0f2fe; color: #0369a1; }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <div class="logo-container">
-            <img src="logo_premium.png" alt="Logo KF-SCAN">
+    <div class="navbar">
+        <div class="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            NFC-e Planilha Sync
         </div>
-        <div style="font-size: 0.9rem; letter-spacing: 4px; color: var(--gold); font-weight: 800; text-shadow: 0 0 10px rgba(212,175,55,0.3);">KF SABORES PREMIUM</div>
+        <div>
+            <span id="google-status" class="status-badge status-disconnected">Não Conectado</span>
+        </div>
     </div>
 
     <div class="container">
-        <div id="menu-screen">
+        
+        <!-- PASSO 0: AUTENTICAÇÃO -->
+        <div id="auth-card" class="card">
+            <div class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                Conectar Conta Google
+            </div>
+            <p style="margin-top:0; font-size: 0.95rem; color:#555;">Para começar, conecte sua conta. O sistema criará automaticamente uma planilha chamada <strong>"NFCe_Controle_Compras"</strong> no seu Google Drive para salvar os itens de forma 100% segura.</p>
+            <button id="btn-login" class="btn btn-google">
+                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22c-.62-.62-1.05-1.39-1.05-2.19z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+                Fazer Login com o Google
+            </div>
+            <button id="btn-logout" class="btn btn-danger hidden">Desconectar Conta</button>
+        </div>
+
+        <!-- CONTEÚDO PRINCIPAL (SÓ APARECE LOGADO) -->
+        <div id="main-content" class="hidden">
+            
+            <!-- PLANILHA DETECTADA/CRIADA -->
+            <div class="alert alert-info" id="sheet-info">
+                Identificando planilha no Google Drive...
+            </div>
+
+            <!-- PASSO 1: SCANNER -->
             <div class="card">
-                <label>Mercado</label>
-                <div class="market-group">
-                    <select id="marketSelect">
-                        <!-- Mercados carregados via JS -->
-                    </select>
-                    <button class="btn-add-market" onclick="addNewMarket()">+</button>
+                <div class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    1. Escanear QR Code da Nota
+                </div>
+                <div id="reader"></div>
+                <div id="resultado-scan" class="hidden">
+                    <p style="color: var(--primary-dark); font-weight: 600;">🎉 Nota Escaneada com sucesso!</p>
+                    <p style="font-size: 0.9rem;">Clique no link abaixo para abrir o site oficial da Sefaz. Lá dentro, selecione a página inteira (<strong>Ctrl + A</strong>), copie tudo (<strong>Ctrl + C</strong>) e retorne aqui para colar.</p>
+                    <a id="lnk-sefaz" href="#" target="_blank" class="link-sefaz">Abrir Consulta de Nota Sefaz ↗</a>
+                </div>
+            </div>
+
+            <!-- PASSO 2: COLAR E LIMPAR DADOS -->
+            <div class="card">
+                <div class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                    2. Cole o Conteúdo Copiado da Sefaz
+                </div>
+                <textarea id="txt-nfe" placeholder="Dê um Ctrl+V aqui com todo o texto copiado da página da nota fiscal..."></textarea>
+                <button id="btn-processar" class="btn btn-secondary" style="margin-top: 15px;">
+                    Limpar e Processar Dados
+                </button>
+            </div>
+
+            <!-- PREVIEW DOS DADOS DA NOTA ATUAL -->
+            <div id="preview-card" class="card hidden">
+                <div class="card-title" style="color: var(--secondary);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    Resumo Extraído (Dados Prontos)
                 </div>
                 
-                <button class="btn-main" onclick="startScanner()">📸 ESCANEAR QR CODE</button>
-                <button class="btn-outline" onclick="showForm('Lançamento Manual')">✍️ LANÇAMENTO MANUAL</button>
-            </div>
-
-            <div id="reader"></div>
-
-            <div class="card">
-                <h2>Relatórios & Gestão</h2>
-                <button class="btn-outline" onclick="fetchAndQuery()">📊 CONSULTA POR PERÍODO</button>
-                <button class="btn-outline" onclick="window.open('https://docs.google.com/spreadsheets/d/1RJZ8Kloo62yg7YDur1G2KG2w5xYCHjbk_WCRbinewUY/edit', '_blank')" style="border-color: #217346; color: #217346;">📂 ABRIR PLANILHA</button>
-            </div>
-        </div>
-
-        <!-- Tela de Resultado do QR Code -->
-        <div id="qr-result-screen" class="hidden">
-            <div class="card">
-                <span class="badge-nfe">✅ NOTA FISCAL LIDA</span>
-                <h2>Dados da Nota</h2>
-                <div class="nfe-result-card" id="nfeDataContainer"></div>
-
-                <!-- Estado de carregamento da importação -->
-                <div id="importStatus" class="import-loading hidden">
-                    <div class="spinner"></div>
-                    <div>Buscando itens da nota no portal...</div>
-                    <div style="font-size:0.75rem; color: var(--gold); margin-top: 8px;">Isso pode levar alguns segundos</div>
-                </div>
-
-                <button class="btn-link" id="btnVerNota" onclick="openNFe()">🔍 VER NOTA COMPLETA NO PORTAL</button>
-                <button id="btnImportar" class="btn-main" onclick="importarItensNFe()" style="background: linear-gradient(135deg, #1a6b3a, #2d9b57);">⚡ IMPORTAR ITENS AUTOMATICAMENTE</button>
-                <button class="btn-outline" onclick="showFormFromQR()">✍️ LANÇAR MANUALMENTE</button>
-                <button class="btn-outline" onclick="location.reload()" style="border-color: rgba(255,255,255,0.2); color: var(--text-gray);">↩ ESCANEAR OUTRO</button>
-            </div>
-        </div>
-
-        <!-- Tela de Revisão de Itens Importados -->
-        <div id="items-review-screen" class="hidden">
-            <div class="card">
-                <span class="badge-nfe" style="background: rgba(45,155,87,0.2); border-color: #2d9b57; color: #4CAF50;">⚡ ITENS IMPORTADOS</span>
-                <h2>Revise os Itens</h2>
-
-                <div class="review-summary">
-                    <div>
-                        <div class="review-summary-label">Total da Nota</div>
-                        <div class="review-summary-value" id="reviewTotalGeral">R$ 0,00</div>
-                    </div>
-                    <div style="text-align: right;">
-                        <div class="review-summary-label">Itens</div>
-                        <div class="review-summary-value" id="reviewTotalItens">0</div>
-                    </div>
-                </div>
-
-                <!-- Botões para definir destino de todos os itens de uma vez -->
-                <div class="global-destino-bar">
-                    <span>Todos:</span>
-                    <button class="btn-global" onclick="setAllDestino('LOJA')">🏪 LOJA</button>
-                    <button class="btn-global" onclick="setAllDestino('CASA')">🏠 CASA</button>
-                </div>
-
-                <div style="overflow-x: auto;">
-                    <table class="items-review-table">
+                <div class="table-responsive">
+                    <table id="tbl-preview">
                         <thead>
                             <tr>
-                                <th>Item</th>
-                                <th style="text-align:center">Qtd</th>
-                                <th style="text-align:right">Valor</th>
-                                <th>Destino</th>
+                                <th>Item / Produto</th>
+                                <th>Qtd</th>
+                                <th>Val. Unit</th>
+                                <th>Val. Total</th>
                             </tr>
                         </thead>
-                        <tbody id="itemsTableBody"></tbody>
+                        <tbody></tbody>
                     </table>
                 </div>
 
-                <button class="btn-main" onclick="saveAllItems()" style="margin-top: 8px;">💾 SALVAR TUDO NA PLANILHA</button>
-                <button class="btn-outline" onclick="showScreen('qr-result-screen')">↩ VOLTAR</button>
-            </div>
-        </div>
-
-        <!-- Tela de Formulário Manual -->
-        <div id="form-screen" class="hidden">
-            <div class="card">
-                <h2 id="formTitle">Novo Registro</h2>
-                <label>Item</label>
-                <input type="text" id="editNome" placeholder="O que você comprou?">
-                
-                <div style="display: flex; gap: 10px;">
-                    <div style="flex: 1;"><label>Qtd</label><input type="number" id="editQtd" value="1"></div>
-                    <div style="flex: 2;"><label>Preço Unit.</label><input type="text" id="editValor" placeholder="0,00"></div>
+                <div style="margin-top: 15px; padding: 12px; background: #f8fafc; border-radius: 6px; font-size: 0.9rem; line-height: 1.6;">
+                    <div><strong>Desconto Total:</strong> R$ <span id="lbl-desc">0,00</span></div>
+                    <div><strong>Valor Total Bruto:</strong> R$ <span id="lbl-tot-bruto">0,00</span></div>
+                    <div><strong style="color: var(--primary-dark);">Total a Pagar (Líquido):</strong> R$ <span id="lbl-pagar" style="font-weight: bold;">0,00</span></div>
                 </div>
 
-                <label>Destino do Gasto</label>
-                <select id="editDestino" style="border: 2px solid var(--gold);">
-                    <option value="LOJA">LOJA (KF Sabores)</option>
-                    <option value="CASA">CASA (Pessoal)</option>
-                </select>
-
-                <button class="btn-main" onclick="saveData()">SALVAR NA PLANILHA</button>
-                <button class="btn-outline" onclick="backFromForm()">↩ VOLTAR</button>
+                <button id="btn-salvar-drive" class="btn btn-primary" style="margin-top: 15px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.2 15v3.8a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2V15"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Gravar e Sincronizar na Planilha Google
+                </button>
             </div>
+
         </div>
     </div>
 
     <script>
-        const GAS_API = "https://script.google.com/macros/s/AKfycbxeEtsOQCTgMN711Kb0qY-tRocPeOR7el-lo5HihT-DgdZOIDC4hSW69NoVfgd5caRUXA/exec";
-        let html5QrCode;
+        // CLIENT_ID e SCOPES (Mantenha as permissões mínimas para segurança)
+        // Substitua pelo seu Client ID obtido no Console de Desenvolvedor do Google se for hospedar em produção.
+        const CLIENT_ID = 'SEU_CLIENT_ID_DO_GOOGLE_AQUI.apps.googleusercontent.com'; 
+        const SCOPES = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
 
-        // Lista padrão de mercados
-        const DEFAULT_MARKETS = ["Assaí", "MaM", "MEGA", "CEASA", "Guanabara", "Sacolão"];
+        let tokenClient;
+        let accessToken = null;
+        let spreadsheetId = null;
+        let dadosProcessadosNota = null;
 
-        // Carrega mercados ao iniciar
-        document.addEventListener('DOMContentLoaded', renderMarkets);
+        // Elementos DOM
+        const btnLogin = document.getElementById('btn-login');
+        const btnLogout = document.getElementById('btn-logout');
+        const authCard = document.getElementById('auth-card');
+        const mainContent = document.getElementById('main-content');
+        const googleStatus = document.getElementById('google-status');
+        const sheetInfo = document.getElementById('sheet-info');
+        const txtNfe = document.getElementById('txt-nfe');
+        const btnProcessar = document.getElementById('btn-processar');
+        const previewCard = document.getElementById('preview-card');
+        const btnSalvarDrive = document.getElementById('btn-salvar-drive');
 
-        function renderMarkets() {
-            const sel = document.getElementById('marketSelect');
-            const savedMarkets = JSON.parse(localStorage.getItem('kf_markets')) || DEFAULT_MARKETS;
-            
-            sel.innerHTML = '';
-            savedMarkets.forEach(m => {
-                const opt = document.createElement('option');
-                opt.text = m;
-                opt.value = m;
-                sel.add(opt);
+        // --- 1. CONFIGURAÇÃO DO GOOGLE IDENTITY SERVICES & API CLIENT ---
+        
+        function gapiStart() {
+            gapi.client.init({}).then(function() {
+                gapi.client.load('sheets', 'v4');
+                gapi.client.load('drive', 'v3');
+                verificarTokenExistente();
             });
         }
 
-        function addNewMarket() {
-            Swal.fire({
-                title: 'Novo Mercado',
-                input: 'text',
-                inputPlaceholder: 'Nome do mercado',
-                confirmButtonColor: '#D4AF37',
-                confirmButtonText: 'Adicionar',
-                showCancelButton: true,
-                cancelButtonText: 'Cancelar'
-            }).then((result) => {
-                if (result.value) {
-                    const newMarket = result.value.trim();
-                    if (newMarket) {
-                        let savedMarkets = JSON.parse(localStorage.getItem('kf_markets')) || DEFAULT_MARKETS;
-                        if (!savedMarkets.includes(newMarket)) {
-                            savedMarkets.push(newMarket);
-                            localStorage.setItem('kf_markets', JSON.stringify(savedMarkets));
-                            renderMarkets();
-                            document.getElementById('marketSelect').value = newMarket;
-                            Swal.fire('Sucesso', 'Mercado adicionado!', 'success');
-                        } else {
-                            Swal.fire('Aviso', 'Mercado já existe.', 'info');
-                        }
+        window.onload = function() {
+            // Inicializa o Client do Google Auth
+            tokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: CLIENT_ID,
+                scope: SCOPES,
+                callback: (tokenResponse) => {
+                    if (tokenResponse.error !== undefined) {
+                        throw (tokenResponse);
                     }
-                }
-            });
-        }
-
-        async function fetchAndQuery() {
-            Swal.fire({
-                title: 'Selecione o Período',
-                html: '<input type="text" id="rangeDate" class="swal2-input" style="width: 80%">',
-                didOpen: () => {
-                    flatpickr("#rangeDate", { mode: "range", dateFormat: "d/m/Y", locale: "pt" });
+                    accessToken = tokenResponse.access_token;
+                    localStorage.setItem('g_access_token', accessToken);
+                    configurarInterfaceLogado();
+                    inicializarOuBuscarPlanilha();
                 },
-                confirmButtonText: 'Consultar',
-                confirmButtonColor: '#D4AF37'
-            }).then(async (result) => {
-                if (result.isConfirmed) {
-                    Swal.fire({ title: 'Buscando dados...', didOpen: () => Swal.showLoading() });
-                    try {
-                        const response = await fetch(GAS_API);
-                        const allData = await response.json();
-                        
-                        let totalLoja = 0, totalCasa = 0;
-                        allData.forEach(row => {
-                            let v = parseFloat(row.valor) || 0;
-                            if (row.destino === "LOJA") totalLoja += v;
-                            else if (row.destino === "CASA") totalCasa += v;
-                        });
-
-                        Swal.fire({
-                            title: 'Resumo Financeiro',
-                            html: `
-                                <div class="stats-grid">
-                                    <div class="stat-box"><div class="stat-val">R$ ${totalLoja.toFixed(2)}</div><div class="stat-label">LOJA</div></div>
-                                    <div class="stat-box"><div class="stat-val">R$ ${totalCasa.toFixed(2)}</div><div class="stat-label">CASA</div></div>
-                                </div>
-                            `,
-                            confirmButtonColor: '#D4AF37'
-                        });
-                    } catch (e) {
-                        Swal.fire('Erro', 'Não foi possível ler a planilha.', 'error');
-                    }
-                }
-            });
-        }
-
-        // Armazena URL da NF-e escaneada
-        let lastNFeUrl = '';
-        let lastNFeData = {};
-        let comingFromQR = false;
-        let importedItems = []; // Itens importados automaticamente
-
-        function startScanner() {
-            const readerEl = document.getElementById('reader');
-            readerEl.style.display = 'block';
-            readerEl.classList.add('scan-pulse');
-            html5QrCode = new Html5Qrcode("reader");
-            html5QrCode.start(
-                { facingMode: "environment" }, 
-                { fps: 10, qrbox: { width: 280, height: 280 } },
-                (decodedText) => {
-                    html5QrCode.stop().then(() => {
-                        readerEl.style.display = 'none';
-                        readerEl.classList.remove('scan-pulse');
-                        processQRCode(decodedText);
-                    });
-                }
-            ).catch(err => {
-                readerEl.style.display = 'none';
-                Swal.fire('Câmera não autorizada', 'Permita o acesso à câmera e tente novamente.', 'error');
-            });
-        }
-
-        /**
-         * Processa o texto decodificado do QR Code.
-         * QR Codes de NF-e brasileiras contêm uma URL com parâmetros como:
-         *   nNF (número da nota), vNF (valor), CNPJ, dEmi (data emissão), etc.
-         */
-        function processQRCode(url) {
-            lastNFeUrl = url;
-            const nfeInfo = parseNFe(url);
-            lastNFeData = nfeInfo;
-
-            const container = document.getElementById('nfeDataContainer');
-            container.innerHTML = '';
-
-            const rows = [
-                { label: '📅 Data de Emissão', value: nfeInfo.data || 'Não identificada' },
-                { label: '🏪 CNPJ Emitente', value: nfeInfo.cnpj ? formatCNPJ(nfeInfo.cnpj) : 'Não identificado' },
-                { label: '🔢 Nº da Nota', value: nfeInfo.numero || 'Não identificado' },
-                { label: '💰 Valor Total', value: nfeInfo.valor ? `R$ ${parseFloat(nfeInfo.valor).toFixed(2).replace('.', ',')}` : 'Não identificado', isTotal: true },
-                { label: '🔑 Chave de Acesso', value: nfeInfo.chave ? nfeInfo.chave.substring(0,20) + '...' : 'Não identificada' },
-            ];
-
-            rows.forEach(row => {
-                const div = document.createElement('div');
-                div.className = 'nfe-row';
-                div.innerHTML = `
-                    <span class="nfe-row-label">${row.label}</span>
-                    <span class="nfe-row-value ${row.isTotal ? 'nfe-total-val' : ''}">${row.value}</span>
-                `;
-                container.appendChild(div);
             });
 
-            // Se não reconheceu nenhum campo, mostra a URL bruta
-            if (!nfeInfo.cnpj && !nfeInfo.valor && !nfeInfo.chave) {
-                container.innerHTML = `
-                    <div class="nfe-row">
-                        <span class="nfe-row-label">⚠️ Tipo de QR</span>
-                        <span class="nfe-row-value">Não é uma NF-e padrão</span>
-                    </div>
-                    <div class="nfe-row">
-                        <span class="nfe-row-label">📄 Conteúdo</span>
-                        <span class="nfe-row-value" style="font-size:0.75rem;">${url.substring(0, 80)}${url.length > 80 ? '...' : ''}</span>
-                    </div>
-                `;
+            // Carrega a GAPI de forma assíncrona
+            gapi.load('client', gapiStart);
+            
+            // Inicializa o Scanner de QR Code
+            inicializarScanner();
+        };
+
+        function verificarTokenExistente() {
+            const savedToken = localStorage.getItem('g_access_token');
+            if (savedToken) {
+                accessToken = savedToken;
+                gapi.client.setToken({ access_token: accessToken });
+                configurarInterfaceLogado();
+                inicializarOuBuscarPlanilha();
             }
-
-            // Auto-preenche o valor se possível
-            if (nfeInfo.valor) {
-                document.getElementById('editValor').value = parseFloat(nfeInfo.valor).toFixed(2).replace('.', ',');
-            }
-
-            showScreen('qr-result-screen');
         }
 
-        /**
-         * Extrai parâmetros da URL de QR Code de NF-e brasileira.
-         * Suporta NFC-e (nota ao consumidor) e NF-e padrão.
-         */
-        function parseNFe(url) {
-            const result = {};
-            try {
-                // Tenta como URL com query string
-                let urlObj;
-                try {
-                    urlObj = new URL(url);
-                } catch(e) {
-                    // Se não for URL válida, retorna vazio
-                    return result;
-                }
+        btnLogin.onclick = () => {
+            // Solicita permissão / login
+            tokenClient.requestAccessToken({ prompt: 'consent' });
+        };
 
-                const params = urlObj.searchParams;
+        btnLogout.onclick = () => {
+            if (accessToken) {
+                google.accounts.oauth2.revokeToken(accessToken, () => {});
+                localStorage.removeItem('g_access_token');
+                accessToken = null;
+                window.location.reload();
+            }
+        };
 
-                // NFC-e: parâmetros diretos
-                result.chave  = params.get('chNFe')  || params.get('p')?.split('|')[0] || null;
-                result.numero = params.get('nNF')    || null;
-                result.cnpj   = params.get('CNPJ')   || params.get('cnpj') || null;
-                result.valor  = params.get('vNF')    || params.get('valor') || null;
+        function configurarInterfaceLogado() {
+            googleStatus.textContent = "Conectado com o Google";
+            googleStatus.className = "status-badge status-connected";
+            btnLogin.classList.add('hidden');
+            btnLogout.classList.remove('hidden');
+            mainContent.classList.remove('hidden');
+        }
 
-                // Data: pode vir como dEmi (YYYYMMDD)
-                const dEmi = params.get('dEmi');
-                if (dEmi && dEmi.length === 8) {
-                    result.data = `${dEmi.substring(6,8)}/${dEmi.substring(4,6)}/${dEmi.substring(0,4)}`;
+        // --- 2. GERENCIAMENTO DA PLANILHA NO DRIVE ---
+        
+        function inicializarOuBuscarPlanilha() {
+            sheetInfo.innerHTML = "🔍 Procurando planilha 'NFCe_Controle_Compras' no seu Google Drive...";
+            
+            gapi.client.drive.files.list({
+                q: "name = 'NFCe_Controle_Compras' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false",
+                fields: 'files(id, name, webViewLink)'
+            }).then(response => {
+                const files = response.result.files;
+                if (files && files.length > 0) {
+                    spreadsheetId = files[0].id;
+                    sheetInfo.innerHTML = `✅ Planilha sincronizada! <a href="${files[0].webViewLink}" target="_blank" style="color:#1d4ed8; font-weight:bold;">Clique aqui para abrir a planilha no Drive ↗</a>`;
                 } else {
-                    result.data = params.get('data') || null;
+                    criarNovaPlanilha();
                 }
+            }).catch(err => {
+                console.error("Erro ao buscar planilha", err);
+                sheetInfo.innerHTML = "⚠️ Erro de autenticação ou permissão. Tente refazer o login.";
+            });
+        }
 
-                // Formato pipe: chNFe|nNF|vNF (SP e outros estados)
-                const pParam = params.get('p');
-                if (pParam) {
-                    const parts = pParam.split('|');
-                    if (!result.chave && parts[0]) result.chave = parts[0];
-                    // Chave NF-e tem 44 dígitos — extrai CNPJ do início
-                    if (result.chave && result.chave.length === 44) {
-                        result.cnpj   = result.cnpj   || result.chave.substring(6, 20);
-                        result.numero = result.numero || result.chave.substring(25, 34).replace(/^0+/, '');
+        function criarNovaPlanilha() {
+            sheetInfo.innerHTML = "✨ Criando uma nova planilha no seu Drive...";
+            
+            const spreadsheetBody = {
+                properties: { title: 'NFCe_Controle_Compras' },
+                sheets: [
+                    {
+                        properties: { title: 'Itens Comprados' }
+                    },
+                    {
+                        properties: { title: 'Resumo de Notas' }
                     }
-                }
-
-            } catch(e) {
-                console.error('parseNFe error:', e);
-            }
-            return result;
-        }
-
-        function formatCNPJ(cnpj) {
-            const c = cnpj.replace(/\D/g, '');
-            if (c.length === 14) {
-                return `${c.substring(0,2)}.${c.substring(2,5)}.${c.substring(5,8)}/${c.substring(8,12)}-${c.substring(12,14)}`;
-            }
-            return cnpj;
-        }
-
-        function openNFe() {
-            if (lastNFeUrl) {
-                window.open(lastNFeUrl, '_blank');
-            }
-        }
-
-        /** Utilitário: mostra uma tela e esconde todas as outras */
-        function showScreen(screenId) {
-            ['menu-screen','qr-result-screen','items-review-screen','form-screen'].forEach(id => {
-                document.getElementById(id).classList.toggle('hidden', id !== screenId);
-            });
-        }
-
-        // ============================================================
-        // IMPORTAÇÃO AUTOMÁTICA DE ITENS VIA GAS PROXY
-        // ============================================================
-        async function importarItensNFe() {
-            if (!lastNFeUrl) return;
-
-            const btnImportar = document.getElementById('btnImportar');
-            const statusEl   = document.getElementById('importStatus');
-
-            btnImportar.disabled = true;
-            btnImportar.textContent = '⏳ Importando...';
-            statusEl.classList.remove('hidden');
-
-            try {
-                const resp = await fetch(GAS_API, {
-                    method: 'POST',
-                    mode: 'cors',
-                    headers: { 'Content-Type': 'text/plain' },
-                    body: JSON.stringify({ action: 'importNFe', url: lastNFeUrl })
-                });
-
-                const result = await resp.json();
-
-                statusEl.classList.add('hidden');
-                btnImportar.disabled = false;
-                btnImportar.textContent = '⚡ IMPORTAR ITENS AUTOMATICAMENTE';
-
-                if (result.success && result.itens && result.itens.length > 0) {
-                    importedItems = result.itens;
-                    renderItemsReview(importedItems);
-                    showScreen('items-review-screen');
-                } else if (result.itens && result.itens.length === 0) {
-                    Swal.fire({
-                        title: 'Itens não encontrados',
-                        html: `O portal da SEFAZ deste estado carrega os itens via JavaScript dinâmico,
-                               o que impede a extração automática.<br><br>
-                               <b>Use "Ver Nota no Portal" e lance manualmente.</b>`,
-                        icon: 'warning',
-                        confirmButtonColor: '#D4AF37'
-                    });
-                } else {
-                    throw new Error(result.error || 'Erro desconhecido');
-                }
-
-            } catch(e) {
-                statusEl.classList.add('hidden');
-                btnImportar.disabled = false;
-                btnImportar.textContent = '⚡ IMPORTAR ITENS AUTOMATICAMENTE';
-
-                Swal.fire({
-                    title: 'Não foi possível importar',
-                    html: `<b>Motivo:</b> ${e.message}<br><br>
-                           Tente "Ver Nota no Portal" e lance os itens manualmente.`,
-                    icon: 'error',
-                    confirmButtonColor: '#D4AF37'
-                });
-            }
-        }
-
-        /** Renderiza a tabela de revisão de itens importados */
-        function renderItemsReview(itens) {
-            const tbody = document.getElementById('itemsTableBody');
-            tbody.innerHTML = '';
-
-            let totalGeral = 0;
-
-            itens.forEach((item, idx) => {
-                const valorNum = parseFloat(
-                    (item.total || item.valor || '0').toString().replace(/\./g,'').replace(',','.')
-                ) || 0;
-                totalGeral += valorNum;
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="item-nome-cell">${escapeHtml(item.nome)}</td>
-                    <td class="item-qtd-cell">${item.qtd || '1'}</td>
-                    <td class="item-val-cell">R$ ${valorNum.toFixed(2).replace('.',',')}</td>
-                    <td>
-                        <div class="destino-toggle">
-                            <button id="btn-loja-${idx}" class="active-loja"
-                                onclick="setDestino(${idx}, 'LOJA')">LOJA</button>
-                            <button id="btn-casa-${idx}"
-                                onclick="setDestino(${idx}, 'CASA')">CASA</button>
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-
-                // Define destino padrão
-                item._destino = 'LOJA';
-            });
-
-            document.getElementById('reviewTotalGeral').textContent =
-                'R$ ' + totalGeral.toFixed(2).replace('.', ',');
-            document.getElementById('reviewTotalItens').textContent = itens.length;
-        }
-
-        function setDestino(idx, destino) {
-            importedItems[idx]._destino = destino;
-            const btnLoja = document.getElementById(`btn-loja-${idx}`);
-            const btnCasa = document.getElementById(`btn-casa-${idx}`);
-            btnLoja.className = destino === 'LOJA' ? 'active-loja' : '';
-            btnCasa.className = destino === 'CASA' ? 'active-casa' : '';
-        }
-
-        function setAllDestino(destino) {
-            importedItems.forEach((_, idx) => setDestino(idx, destino));
-        }
-
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-                .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-        }
-
-        /** Salva todos os itens importados na planilha de uma vez */
-        async function saveAllItems() {
-            if (!importedItems || importedItems.length === 0) return;
-
-            const mercado = document.getElementById('marketSelect').value;
-            const hoje    = new Date().toLocaleDateString('pt-BR');
-
-            Swal.fire({
-                title: 'Salvando itens...',
-                html: `Enviando ${importedItems.length} itens para a planilha`,
-                allowOutsideClick: false,
-                didOpen: () => Swal.showLoading()
-            });
-
-            let erros = 0;
-            const promises = importedItems.map(async (item) => {
-                const valorNum = parseFloat(
-                    (item.total || item.valor || '0').toString().replace(/\./g,'').replace(',','.')
-                ) || 0;
-
-                const payload = {
-                    data:       hoje,
-                    nome:       item.nome,
-                    qtd:        item.qtd || '1',
-                    valor:      valorNum.toFixed(2).replace('.',','),
-                    mercado:    mercado,
-                    destino:    item._destino || 'LOJA',
-                    nfe_chave:  lastNFeData.chave  || '',
-                    nfe_numero: lastNFeData.numero || ''
-                };
-
-                try {
-                    await fetch(GAS_API, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        cache: 'no-cache',
-                        body: JSON.stringify(payload)
-                    });
-                } catch(e) {
-                    erros++;
-                }
-            });
-
-            // Envia todos em paralelo para ser mais rápido
-            await Promise.all(promises);
-
-            if (erros === 0) {
-                Swal.fire({
-                    title: '✅ Tudo salvo!',
-                    html: `<b>${importedItems.length} itens</b> foram salvos na planilha com sucesso!`,
-                    icon: 'success',
-                    confirmButtonColor: '#D4AF37',
-                    confirmButtonText: 'Concluir'
-                }).then(() => location.reload());
-            } else {
-                Swal.fire({
-                    title: 'Parcialmente salvo',
-                    html: `${importedItems.length - erros} itens salvos, ${erros} falharam. Verifique sua conexão.`,
-                    icon: 'warning',
-                    confirmButtonColor: '#D4AF37'
-                }).then(() => location.reload());
-            }
-        }
-
-        function showFormFromQR() {
-            comingFromQR = true;
-            showScreen('form-screen');
-            document.getElementById('formTitle').innerText = 'Lançar Item da Nota';
-            // Pré-preenche campos com dados da NF-e se disponíveis
-            if (lastNFeData.valor) {
-                document.getElementById('editValor').value = parseFloat(lastNFeData.valor).toFixed(2).replace('.', ',');
-            }
-        }
-
-        function showForm(title) {
-            comingFromQR = false;
-            showScreen('form-screen');
-            document.getElementById('formTitle').innerText = title;
-        }
-
-        function backFromForm() {
-            if (comingFromQR) {
-                showScreen('qr-result-screen');
-            } else {
-                showScreen('menu-screen');
-            }
-        }
-
-        async function saveData() {
-            const nome = document.getElementById('editNome').value.trim();
-            const valorRaw = document.getElementById('editValor').value.trim();
-            const qtd = document.getElementById('editQtd').value;
-            const mercado = document.getElementById('marketSelect').value;
-            const destino = document.getElementById('editDestino').value;
-
-            if(!nome || !valorRaw) {
-                return Swal.fire('Atenção', 'Nome e Valor são obrigatórios', 'warning');
-            }
-
-            const data = {
-                data: new Date().toLocaleDateString('pt-BR'),
-                nome: nome,
-                qtd: qtd,
-                valor: valorRaw,
-                mercado: mercado,
-                destino: destino
+                ]
             };
 
-            // Inclui referência à NF-e se veio de QR Code
-            if (comingFromQR && lastNFeUrl) {
-                data.nfe_chave = lastNFeData.chave || '';
-                data.nfe_numero = lastNFeData.numero || '';
+            gapi.client.sheets.spreadsheets.create({
+                resource: spreadsheetBody,
+                fields: 'spreadsheetId,spreadsheetUrl'
+            }).then(response => {
+                spreadsheetId = response.result.spreadsheetId;
+                
+                // Configura os cabeçalhos iniciais das abas
+                const cabecalhosItens = [["Data Compra", "Produto/Item", "Quantidade", "Valor Unitário (R$)", "Valor Total Item (R$)"]];
+                const cabecalhosResumo = [["Data Compra", "Desconto Total (R$)", "Total Bruto (R$)", "Valor Pago Líquido (R$)"]];
+                
+                // Envia os cabeçalhos para o Planilhas
+                gapi.client.sheets.spreadsheets.values.batchUpdate({
+                    spreadsheetId: spreadsheetId,
+                    resource: {
+                        data: [
+                            { range: "'Itens Comprados'!A1:E1", values: cabecalhosItens },
+                            { range: "'Resumo de Notas'!A1:D1", values: cabecalhosResumo }
+                        ],
+                        valueInputOption: 'RAW'
+                    }
+                }).then(() => {
+                    sheetInfo.innerHTML = `✅ Nova planilha criada com sucesso! <a href="${response.result.spreadsheetUrl}" target="_blank" style="color:#1d4ed8; font-weight:bold;">Abrir Planilha Gerada ↗</a>`;
+                });
+            }).catch(err => {
+                console.error("Erro ao criar planilha", err);
+                sheetInfo.innerHTML = "❌ Não foi possível criar a planilha automática.";
+            });
+        }
+
+        // --- 3. SCANNER QR CODE ---
+        function inicializarScanner() {
+            const html5QrcodeScanner = new Html5QrcodeScanner(
+                "reader", { fps: 10, qrbox: 250, rememberLastUsedCamera: true }
+            );
+
+            html5QrcodeScanner.render((decodedText) => {
+                html5QrcodeScanner.clear();
+                document.getElementById('reader').style.display = 'none';
+                document.getElementById('resultado-scan').classList.remove('hidden');
+                document.getElementById('lnk-sefaz').href = decodedText;
+            });
+        }
+
+        // --- 4. INTELIGÊNCIA DE LIMPEZA E EXTRAÇÃO DOS DADOS (PARSER SEFAZ) ---
+        btnProcessar.onclick = () => {
+            const textoBruto = txtNfe.value;
+            if (!textoBruto.trim()) {
+                alert('Cole o texto da Sefaz para limpar as informações.');
+                return;
             }
 
-            Swal.fire({ 
-                title: 'Enviando...', 
-                text: 'Sincronizando com a planilha',
-                allowOutsideClick: false,
-                didOpen: () => Swal.showLoading() 
+            // Inicializadores da estrutura de dados solicitada
+            let itens = [];
+            let descontoTotal = 0;
+            let totalBruto = 0;
+            let valorAPagar = 0;
+
+            const linhas = textoBruto.split('
+');
+            
+            // Loop inteligente por linha para encontrar e isolar apenas o que importa
+            for (let i = 0; i < linhas.length; i++) {
+                let linha = linhas[i].trim();
+
+                // 1. Detectando Produtos através do padrão de quantidade (Ex: "Qtde.: 2", "Qtd: 1", "Qtde: 1,000")
+                if (linha.match(/(Qtde|Qtd|Qtd\.)\s*:\s*([0-9.,]+)/i)) {
+                    let nomeProduto = "Produto Desconhecido";
+                    
+                    // Captura o nome limpando códigos e espaços duplicados (Geralmente 1 ou 2 linhas acima do padrão de quantidade)
+                    if (i > 0 && linhas[i-1].trim().length > 2 && !linhas[i-1].includes(':')) {
+                        nomeProduto = linhas[i-1].trim();
+                    } else if (i > 1 && linhas[i-2].trim().length > 2 && !linhas[i-2].includes(':')) {
+                        nomeProduto = linhas[i-2].trim();
+                    }
+
+                    // Limpa códigos numéricos ou ean do início/fim do nome do produto para estética ideal na planilha
+                    nomeProduto = nomeProduto.replace(/^\d+\s*/, '').replace(/\s*\d+$/, '');
+
+                    // Captura Detalhes de Valores da Linha de Quantidade usando Regex
+                    // Exemplo de formato: "Qtde.: 1  UN: UN  Vl. Unit.: 4,50 Vl. Total: 4,50"
+                    const matchQtd = linha.match(/(?:Qtde|Qtd|Qtd\.)\s*:\s*([0-9.,]+)/i);
+                    const matchUnit = linha.match(/(?:Vl\.\s*Unit\.|Vl\s*Unitário|Unit\.)\s*:\s*([0-9.,]+)/i);
+                    const matchTotalItem = linha.match(/(?:Vl\.\s*Total|Vl\s*Total|Total)\s*:\s*([0-9.,]+)/i);
+
+                    let qtd = matchQtd ? parseFloat(matchQtd[1].replace(',', '.')) : 1;
+                    let valUnit = matchUnit ? parseFloat(matchUnit[1].replace(',', '.')) : 0;
+                    let valTotal = matchTotalItem ? parseFloat(matchTotalItem[1].replace(',', '.')) : (qtd * valUnit);
+
+                    if (valTotal > 0) {
+                        itens.push({
+                            nome: nomeProduto,
+                            quantidade: qtd,
+                            valorUnitario: valUnit,
+                            valorTotal: valTotal
+                        });
+                    }
+                }
+
+                // 2. Extraindo Totais Globais da nota fiscal
+                // Padrões comuns para Desconto
+                if (linha.match(/(Desconto|Descontos)\s*[^0-9]*\s*([0-9.,]+)/i) && descontoTotal === 0) {
+                    const m = linha.match(/(Desconto|Descontos)\s*[^0-9]*\s*([0-9.,]+)/i);
+                    descontoTotal = parseFloat(m[2].replace(',', '.'));
+                }
+                // Padrão de valor total bruto da nota (Valor Total dos Itens)
+                if (linha.match(/(Valor\s+total\s+dos\s+itens|Total\s+Bruto)\s*[^0-9]*\s*([0-9.,]+)/i) && totalBruto === 0) {
+                    const m = linha.match(/(Valor\s+total\s+dos\s+itens|Total\s+Bruto)\s*[^0-9]*\s*([0-9.,]+)/i);
+                    totalBruto = parseFloat(m[2].replace(',', '.'));
+                }
+                // Padrão de valor real pago (Valor a pagar / Valor Líquido)
+                if (linha.match(/(Valor\s+a\s+pagar|Vl\.\s+a\s+Pagar|Total\s+da\s+Nota)\s*[^0-9]*\s*([0-9.,]+)/i) && valorAPagar === 0) {
+                    const m = linha.match(/(Valor\s+a\s+pagar|Vl\.\s+a\s+Pagar|Total\s+da\s+Nota)\s*[^0-9]*\s*([0-9.,]+)/i);
+                    valorAPagar = parseFloat(m[2].replace(',', '.'));
+                }
+            }
+
+            // Fallback inteligente de cálculo caso os valores totais não venham expressos textualmente de forma clara
+            if (totalBruto === 0 && itens.length > 0) {
+                totalBruto = itens.reduce((sum, item) => sum + item.valorTotal, 0);
+            }
+            if (valorAPagar === 0) {
+                valorAPagar = totalBruto - descontoTotal;
+            }
+
+            if (itens.length === 0) {
+                alert('⚠️ Não identificamos os itens na estrutura do texto colado. Certifique-se de copiar a página inteira da nota (Ctrl+A) no site do governo.');
+                return;
+            }
+
+            // Armazena no estado global da página
+            dadosProcessadosNota = { itens, descontoTotal, totalBruto, valorAPagar };
+
+            // Renderiza o Preview na Tabela
+            const tbody = document.querySelector('#tbl-preview tbody');
+            tbody.innerHTML = '';
+            itens.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${item.nome}</strong></td>
+                    <td>${item.quantidade}</td>
+                    <td>R$ ${item.valorUnitario.toFixed(2).replace('.', ',')}</td>
+                    <td>R$ ${item.valorTotal.toFixed(2).replace('.', ',')}</td>
+                `;
+                tbody.appendChild(tr);
             });
 
-            try {
-                await fetch(GAS_API, { 
-                    method: 'POST', 
-                    mode: 'no-cors',
-                    cache: 'no-cache',
-                    body: JSON.stringify(data) 
-                });
-                
-                Swal.fire({
-                    title: 'Sucesso!',
-                    text: 'Item salvo na planilha!',
-                    icon: 'success',
-                    confirmButtonColor: '#D4AF37',
-                    showCancelButton: comingFromQR,
-                    cancelButtonText: '+ Lançar outro item',
-                    confirmButtonText: 'Concluir'
-                }).then((result) => {
-                    if (result.isDismissed && comingFromQR) {
-                        // Limpa campos para lançar outro item da mesma nota
-                        document.getElementById('editNome').value = '';
-                        document.getElementById('editQtd').value = '1';
-                        document.getElementById('editValor').value = '';
-                    } else {
-                        location.reload();
-                    }
-                });
+            document.getElementById('lbl-desc').textContent = descontoTotal.toFixed(2).replace('.', ',');
+            document.getElementById('lbl-tot-bruto').textContent = totalBruto.toFixed(2).replace('.', ',');
+            document.getElementById('lbl-pagar').textContent = valorAPagar.toFixed(2).replace('.', ',');
 
-            } catch (e) {
-                console.error('Erro no salvamento:', e);
-                Swal.fire('Erro', 'Falha ao conectar com o servidor. Verifique sua internet.', 'error');
+            previewCard.classList.remove('hidden');
+            previewCard.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        // --- 5. ENVIO DOS DADOS FORMATADOS PARA O GOOGLE SHEETS API ---
+        btnSalvarDrive.onclick = () => {
+            if (!spreadsheetId || !dadosProcessadosNota) {
+                alert('Planilha não conectada ou dados não processados.');
+                return;
             }
-        }
+
+            btnSalvarDrive.disabled = true;
+            btnSalvarDrive.textContent = "⏳ Enviando dados para o Google Sheets...";
+
+            const dataAtual = new Date().toLocaleDateString('pt-BR');
+
+            // 1. Prepara as linhas da aba 'Itens Comprados'
+            const linhasItens = dadosProcessadosNota.itens.map(item => [
+                dataAtual,
+                item.nome,
+                item.quantidade,
+                item.valorUnitario.toFixed(2).replace('.', ','),
+                item.valorTotal.toFixed(2).replace('.', ',')
+            ]);
+
+            // 2. Prepara a linha da aba 'Resumo de Notas'
+            const linhaResumo = [[
+                dataAtual,
+                dadosProcessadosNota.descontoTotal.toFixed(2).replace('.', ','),
+                dadosProcessadosNota.totalBruto.toFixed(2).replace('.', ','),
+                dadosProcessadosNota.valorAPagar.toFixed(2).replace('.', ',')
+            ]];
+
+            // Executa o append (inserção na próxima linha vazia) na API das duas abas
+            const promessaItens = gapi.client.sheets.spreadsheets.values.append({
+                spreadsheetId: spreadsheetId,
+                range: "'Itens Comprados'!A2",
+                valueInputOption: 'USER_ENTERED',
+                resource: { values: linhasItens }
+            });
+
+            const promessaResumo = gapi.client.sheets.spreadsheets.values.append({
+                spreadsheetId: spreadsheetId,
+                range: "'Resumo de Notas'!A2",
+                valueInputOption: 'USER_ENTERED',
+                resource: { values: linhaResumo }
+            });
+
+            Promise.all([promessaItens, promessaResumo]).then(() => {
+                alert('🚀 Sucesso! Os dados limpos foram inseridos perfeitamente na sua planilha do Google Drive.');
+                // Reseta a interface
+                txtNfe.value = '';
+                previewCard.classList.add('hidden');
+                document.getElementById('resultado-scan').classList.add('hidden');
+                document.getElementById('reader').style.display = 'block';
+                inicializarScanner(); // Reinicia o leitor para a próxima nota
+            }).catch(err => {
+                console.error("Erro ao gravar na planilha", err);
+                alert('❌ Houve um erro ao gravar os dados. Verifique a conexão.');
+            }).finally(() => {
+                btnSalvarDrive.disabled = false;
+                btnSalvarDrive.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.2 15v3.8a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2V15"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> Gravar e Sincronizar na Planilha Google`;
+            });
+        };
     </script>
 </body>
 </html>
