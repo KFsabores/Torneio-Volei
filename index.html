@@ -228,6 +228,63 @@
 
         .hidden { display: none; }
 
+        /* QR Result Screen */
+        .nfe-result-card {
+            background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(0,0,0,0.5));
+            border: 1.5px solid rgba(212,175,55,0.35);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .nfe-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9rem;
+        }
+        .nfe-row:last-child { border-bottom: none; }
+        .nfe-row-label { color: var(--text-gray); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; }
+        .nfe-row-value { color: white; font-weight: 700; text-align: right; max-width: 65%; word-break: break-all; }
+        .nfe-total-val { color: var(--gold); font-size: 1.4rem; font-weight: 800; }
+        .badge-nfe {
+            display: inline-block;
+            background: rgba(212,175,55,0.15);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+        .btn-link {
+            background: transparent;
+            border: 1.5px solid #217346;
+            color: #4CAF50;
+            padding: 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+        }
+        .btn-link:hover { background: rgba(76,175,80,0.08); }
+        .scan-pulse {
+            animation: scanPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes scanPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(212,175,55,0.2); }
+            50% { box-shadow: 0 0 40px rgba(212,175,55,0.5); }
+        }
+
         /* Customizações SweetAlert2 para Tema Escuro */
         .swal2-popup {
             background: #151515 !important;
@@ -336,6 +393,20 @@
             </div>
         </div>
 
+        <!-- Tela de Resultado do QR Code -->
+        <div id="qr-result-screen" class="hidden">
+            <div class="card">
+                <span class="badge-nfe">✅ NOTA FISCAL LIDA</span>
+                <h2>Dados da Nota</h2>
+                <div class="nfe-result-card" id="nfeDataContainer"></div>
+
+                <button class="btn-link" id="btnVerNota" onclick="openNFe()">🔍 VER NOTA COMPLETA NO PORTAL</button>
+                <button class="btn-main" onclick="showFormFromQR()">➕ LANÇAR ITENS MANUALMENTE</button>
+                <button class="btn-outline" onclick="location.reload()">↩ ESCANEAR OUTRO</button>
+            </div>
+        </div>
+
+        <!-- Tela de Formulário Manual -->
         <div id="form-screen" class="hidden">
             <div class="card">
                 <h2 id="formTitle">Novo Registro</h2>
@@ -354,7 +425,7 @@
                 </select>
 
                 <button class="btn-main" onclick="saveData()">SALVAR NA PLANILHA</button>
-                <button class="btn-outline" onclick="location.reload()">VOLTAR</button>
+                <button class="btn-outline" onclick="backFromForm()">↩ VOLTAR</button>
             </div>
         </div>
     </div>
@@ -450,24 +521,175 @@
             });
         }
 
+        // Armazena URL da NF-e escaneada
+        let lastNFeUrl = '';
+        let lastNFeData = {};
+        let comingFromQR = false;
+
         function startScanner() {
-            document.getElementById('reader').style.display = 'block';
+            const readerEl = document.getElementById('reader');
+            readerEl.style.display = 'block';
+            readerEl.classList.add('scan-pulse');
             html5QrCode = new Html5Qrcode("reader");
             html5QrCode.start(
                 { facingMode: "environment" }, 
-                { fps: 10, qrbox: 250 },
+                { fps: 10, qrbox: { width: 280, height: 280 } },
                 (decodedText) => {
-                    html5QrCode.stop();
-                    document.getElementById('reader').style.display = 'none';
-                    showForm('Via QR Code');
+                    html5QrCode.stop().then(() => {
+                        readerEl.style.display = 'none';
+                        readerEl.classList.remove('scan-pulse');
+                        processQRCode(decodedText);
+                    });
                 }
-            ).catch(err => Swal.fire('Erro', 'Câmera não autorizada.', 'error'));
+            ).catch(err => {
+                readerEl.style.display = 'none';
+                Swal.fire('Câmera não autorizada', 'Permita o acesso à câmera e tente novamente.', 'error');
+            });
+        }
+
+        /**
+         * Processa o texto decodificado do QR Code.
+         * QR Codes de NF-e brasileiras contêm uma URL com parâmetros como:
+         *   nNF (número da nota), vNF (valor), CNPJ, dEmi (data emissão), etc.
+         */
+        function processQRCode(url) {
+            lastNFeUrl = url;
+            const nfeInfo = parseNFe(url);
+            lastNFeData = nfeInfo;
+
+            const container = document.getElementById('nfeDataContainer');
+            container.innerHTML = '';
+
+            const rows = [
+                { label: '📅 Data de Emissão', value: nfeInfo.data || 'Não identificada' },
+                { label: '🏪 CNPJ Emitente', value: nfeInfo.cnpj ? formatCNPJ(nfeInfo.cnpj) : 'Não identificado' },
+                { label: '🔢 Nº da Nota', value: nfeInfo.numero || 'Não identificado' },
+                { label: '💰 Valor Total', value: nfeInfo.valor ? `R$ ${parseFloat(nfeInfo.valor).toFixed(2).replace('.', ',')}` : 'Não identificado', isTotal: true },
+                { label: '🔑 Chave de Acesso', value: nfeInfo.chave ? nfeInfo.chave.substring(0,20) + '...' : 'Não identificada' },
+            ];
+
+            rows.forEach(row => {
+                const div = document.createElement('div');
+                div.className = 'nfe-row';
+                div.innerHTML = `
+                    <span class="nfe-row-label">${row.label}</span>
+                    <span class="nfe-row-value ${row.isTotal ? 'nfe-total-val' : ''}">${row.value}</span>
+                `;
+                container.appendChild(div);
+            });
+
+            // Se não reconheceu nenhum campo, mostra a URL bruta
+            if (!nfeInfo.cnpj && !nfeInfo.valor && !nfeInfo.chave) {
+                container.innerHTML = `
+                    <div class="nfe-row">
+                        <span class="nfe-row-label">⚠️ Tipo de QR</span>
+                        <span class="nfe-row-value">Não é uma NF-e padrão</span>
+                    </div>
+                    <div class="nfe-row">
+                        <span class="nfe-row-label">📄 Conteúdo</span>
+                        <span class="nfe-row-value" style="font-size:0.75rem;">${url.substring(0, 80)}${url.length > 80 ? '...' : ''}</span>
+                    </div>
+                `;
+            }
+
+            // Auto-preenche o mercado se possível
+            if (nfeInfo.valor) {
+                document.getElementById('editValor').value = parseFloat(nfeInfo.valor).toFixed(2).replace('.', ',');
+            }
+
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('qr-result-screen').classList.remove('hidden');
+        }
+
+        /**
+         * Extrai parâmetros da URL de QR Code de NF-e brasileira.
+         * Suporta NFC-e (nota ao consumidor) e NF-e padrão.
+         */
+        function parseNFe(url) {
+            const result = {};
+            try {
+                // Tenta como URL com query string
+                let urlObj;
+                try {
+                    urlObj = new URL(url);
+                } catch(e) {
+                    // Se não for URL válida, retorna vazio
+                    return result;
+                }
+
+                const params = urlObj.searchParams;
+
+                // NFC-e: parâmetros diretos
+                result.chave  = params.get('chNFe')  || params.get('p')?.split('|')[0] || null;
+                result.numero = params.get('nNF')    || null;
+                result.cnpj   = params.get('CNPJ')   || params.get('cnpj') || null;
+                result.valor  = params.get('vNF')    || params.get('valor') || null;
+
+                // Data: pode vir como dEmi (YYYYMMDD)
+                const dEmi = params.get('dEmi');
+                if (dEmi && dEmi.length === 8) {
+                    result.data = `${dEmi.substring(6,8)}/${dEmi.substring(4,6)}/${dEmi.substring(0,4)}`;
+                } else {
+                    result.data = params.get('data') || null;
+                }
+
+                // Formato pipe: chNFe|nNF|vNF (SP e outros estados)
+                const pParam = params.get('p');
+                if (pParam) {
+                    const parts = pParam.split('|');
+                    if (!result.chave && parts[0]) result.chave = parts[0];
+                    // Chave NF-e tem 44 dígitos — extrai CNPJ do início
+                    if (result.chave && result.chave.length === 44) {
+                        result.cnpj   = result.cnpj   || result.chave.substring(6, 20);
+                        result.numero = result.numero || result.chave.substring(25, 34).replace(/^0+/, '');
+                    }
+                }
+
+            } catch(e) {
+                console.error('parseNFe error:', e);
+            }
+            return result;
+        }
+
+        function formatCNPJ(cnpj) {
+            const c = cnpj.replace(/\D/g, '');
+            if (c.length === 14) {
+                return `${c.substring(0,2)}.${c.substring(2,5)}.${c.substring(5,8)}/${c.substring(8,12)}-${c.substring(12,14)}`;
+            }
+            return cnpj;
+        }
+
+        function openNFe() {
+            if (lastNFeUrl) {
+                window.open(lastNFeUrl, '_blank');
+            }
+        }
+
+        function showFormFromQR() {
+            comingFromQR = true;
+            document.getElementById('qr-result-screen').classList.add('hidden');
+            document.getElementById('form-screen').classList.remove('hidden');
+            document.getElementById('formTitle').innerText = 'Lançar Item da Nota';
+            // Pré-preenche campos com dados da NF-e se disponíveis
+            if (lastNFeData.valor) {
+                document.getElementById('editValor').value = parseFloat(lastNFeData.valor).toFixed(2).replace('.', ',');
+            }
         }
 
         function showForm(title) {
+            comingFromQR = false;
             document.getElementById('menu-screen').classList.add('hidden');
             document.getElementById('form-screen').classList.remove('hidden');
             document.getElementById('formTitle').innerText = title;
+        }
+
+        function backFromForm() {
+            document.getElementById('form-screen').classList.add('hidden');
+            if (comingFromQR) {
+                document.getElementById('qr-result-screen').classList.remove('hidden');
+            } else {
+                document.getElementById('menu-screen').classList.remove('hidden');
+            }
         }
 
         async function saveData() {
@@ -490,6 +712,12 @@
                 destino: destino
             };
 
+            // Inclui referência à NF-e se veio de QR Code
+            if (comingFromQR && lastNFeUrl) {
+                data.nfe_chave = lastNFeData.chave || '';
+                data.nfe_numero = lastNFeData.numero || '';
+            }
+
             Swal.fire({ 
                 title: 'Enviando...', 
                 text: 'Sincronizando com a planilha',
@@ -498,7 +726,6 @@
             });
 
             try {
-                // Simplificamos o envio para garantir compatibilidade máxima com o Google
                 await fetch(GAS_API, { 
                     method: 'POST', 
                     mode: 'no-cors',
@@ -508,10 +735,22 @@
                 
                 Swal.fire({
                     title: 'Sucesso!',
-                    text: 'Dados enviados para a planilha.',
+                    text: 'Item salvo na planilha!',
                     icon: 'success',
-                    confirmButtonColor: '#D4AF37'
-                }).then(() => location.reload());
+                    confirmButtonColor: '#D4AF37',
+                    showCancelButton: comingFromQR,
+                    cancelButtonText: '+ Lançar outro item',
+                    confirmButtonText: 'Concluir'
+                }).then((result) => {
+                    if (result.isDismissed && comingFromQR) {
+                        // Limpa campos para lançar outro item da mesma nota
+                        document.getElementById('editNome').value = '';
+                        document.getElementById('editQtd').value = '1';
+                        document.getElementById('editValor').value = '';
+                    } else {
+                        location.reload();
+                    }
+                });
 
             } catch (e) {
                 console.error('Erro no salvamento:', e);
