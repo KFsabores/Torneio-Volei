@@ -277,6 +277,109 @@
             font-size: 0.9rem;
         }
         .btn-link:hover { background: rgba(76,175,80,0.08); }
+        /* Items Review Table */
+        .items-review-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            margin-bottom: 16px;
+        }
+        .items-review-table th {
+            color: var(--gold);
+            text-transform: uppercase;
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            padding: 8px 6px;
+            border-bottom: 1px solid rgba(212,175,55,0.2);
+            text-align: left;
+        }
+        .items-review-table td {
+            padding: 10px 6px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            vertical-align: middle;
+        }
+        .items-review-table tr:last-child td { border-bottom: none; }
+        .items-review-table tr:hover td { background: rgba(255,255,255,0.03); }
+        .item-nome-cell { color: #fff; font-weight: 600; max-width: 130px; word-break: break-word; }
+        .item-val-cell { color: var(--gold-light); font-weight: 700; text-align: right; white-space: nowrap; }
+        .item-qtd-cell { color: var(--text-gray); text-align: center; }
+        .destino-toggle {
+            display: flex;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(212,175,55,0.3);
+            font-size: 0.65rem;
+            font-weight: 800;
+            min-width: 80px;
+        }
+        .destino-toggle button {
+            flex: 1;
+            padding: 5px 4px;
+            border: none;
+            background: transparent;
+            color: var(--text-gray);
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 800;
+            transition: all 0.2s;
+        }
+        .destino-toggle button.active-loja {
+            background: var(--gold);
+            color: #000;
+        }
+        .destino-toggle button.active-casa {
+            background: #4a9eff;
+            color: #000;
+        }
+        .review-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+        }
+        .review-summary-label { color: var(--text-gray); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; }
+        .review-summary-value { color: var(--gold); font-size: 1.1rem; font-weight: 800; }
+        .import-loading {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-gray);
+        }
+        .import-loading .spinner {
+            width: 40px; height: 40px;
+            border: 3px solid rgba(212,175,55,0.2);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .global-destino-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+        .global-destino-bar span { color: var(--text-gray); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-global {
+            flex: 1;
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(212,175,55,0.3);
+            background: transparent;
+            color: var(--text-gray);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-global:hover { background: rgba(212,175,55,0.1); color: var(--gold); }
+
         .scan-pulse {
             animation: scanPulse 1.5s ease-in-out infinite;
         }
@@ -400,9 +503,60 @@
                 <h2>Dados da Nota</h2>
                 <div class="nfe-result-card" id="nfeDataContainer"></div>
 
+                <!-- Estado de carregamento da importação -->
+                <div id="importStatus" class="import-loading hidden">
+                    <div class="spinner"></div>
+                    <div>Buscando itens da nota no portal...</div>
+                    <div style="font-size:0.75rem; color: var(--gold); margin-top: 8px;">Isso pode levar alguns segundos</div>
+                </div>
+
                 <button class="btn-link" id="btnVerNota" onclick="openNFe()">🔍 VER NOTA COMPLETA NO PORTAL</button>
-                <button class="btn-main" onclick="showFormFromQR()">➕ LANÇAR ITENS MANUALMENTE</button>
-                <button class="btn-outline" onclick="location.reload()">↩ ESCANEAR OUTRO</button>
+                <button id="btnImportar" class="btn-main" onclick="importarItensNFe()" style="background: linear-gradient(135deg, #1a6b3a, #2d9b57);">⚡ IMPORTAR ITENS AUTOMATICAMENTE</button>
+                <button class="btn-outline" onclick="showFormFromQR()">✍️ LANÇAR MANUALMENTE</button>
+                <button class="btn-outline" onclick="location.reload()" style="border-color: rgba(255,255,255,0.2); color: var(--text-gray);">↩ ESCANEAR OUTRO</button>
+            </div>
+        </div>
+
+        <!-- Tela de Revisão de Itens Importados -->
+        <div id="items-review-screen" class="hidden">
+            <div class="card">
+                <span class="badge-nfe" style="background: rgba(45,155,87,0.2); border-color: #2d9b57; color: #4CAF50;">⚡ ITENS IMPORTADOS</span>
+                <h2>Revise os Itens</h2>
+
+                <div class="review-summary">
+                    <div>
+                        <div class="review-summary-label">Total da Nota</div>
+                        <div class="review-summary-value" id="reviewTotalGeral">R$ 0,00</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="review-summary-label">Itens</div>
+                        <div class="review-summary-value" id="reviewTotalItens">0</div>
+                    </div>
+                </div>
+
+                <!-- Botões para definir destino de todos os itens de uma vez -->
+                <div class="global-destino-bar">
+                    <span>Todos:</span>
+                    <button class="btn-global" onclick="setAllDestino('LOJA')">🏪 LOJA</button>
+                    <button class="btn-global" onclick="setAllDestino('CASA')">🏠 CASA</button>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="items-review-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th style="text-align:center">Qtd</th>
+                                <th style="text-align:right">Valor</th>
+                                <th>Destino</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsTableBody"></tbody>
+                    </table>
+                </div>
+
+                <button class="btn-main" onclick="saveAllItems()" style="margin-top: 8px;">💾 SALVAR TUDO NA PLANILHA</button>
+                <button class="btn-outline" onclick="showScreen('qr-result-screen')">↩ VOLTAR</button>
             </div>
         </div>
 
@@ -525,6 +679,7 @@
         let lastNFeUrl = '';
         let lastNFeData = {};
         let comingFromQR = false;
+        let importedItems = []; // Itens importados automaticamente
 
         function startScanner() {
             const readerEl = document.getElementById('reader');
@@ -592,13 +747,12 @@
                 `;
             }
 
-            // Auto-preenche o mercado se possível
+            // Auto-preenche o valor se possível
             if (nfeInfo.valor) {
                 document.getElementById('editValor').value = parseFloat(nfeInfo.valor).toFixed(2).replace('.', ',');
             }
 
-            document.getElementById('menu-screen').classList.add('hidden');
-            document.getElementById('qr-result-screen').classList.remove('hidden');
+            showScreen('qr-result-screen');
         }
 
         /**
@@ -665,10 +819,195 @@
             }
         }
 
+        /** Utilitário: mostra uma tela e esconde todas as outras */
+        function showScreen(screenId) {
+            ['menu-screen','qr-result-screen','items-review-screen','form-screen'].forEach(id => {
+                document.getElementById(id).classList.toggle('hidden', id !== screenId);
+            });
+        }
+
+        // ============================================================
+        // IMPORTAÇÃO AUTOMÁTICA DE ITENS VIA GAS PROXY
+        // ============================================================
+        async function importarItensNFe() {
+            if (!lastNFeUrl) return;
+
+            const btnImportar = document.getElementById('btnImportar');
+            const statusEl   = document.getElementById('importStatus');
+
+            btnImportar.disabled = true;
+            btnImportar.textContent = '⏳ Importando...';
+            statusEl.classList.remove('hidden');
+
+            try {
+                const resp = await fetch(GAS_API, {
+                    method: 'POST',
+                    mode: 'cors',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify({ action: 'importNFe', url: lastNFeUrl })
+                });
+
+                const result = await resp.json();
+
+                statusEl.classList.add('hidden');
+                btnImportar.disabled = false;
+                btnImportar.textContent = '⚡ IMPORTAR ITENS AUTOMATICAMENTE';
+
+                if (result.success && result.itens && result.itens.length > 0) {
+                    importedItems = result.itens;
+                    renderItemsReview(importedItems);
+                    showScreen('items-review-screen');
+                } else if (result.itens && result.itens.length === 0) {
+                    Swal.fire({
+                        title: 'Itens não encontrados',
+                        html: `O portal da SEFAZ deste estado carrega os itens via JavaScript dinâmico,
+                               o que impede a extração automática.<br><br>
+                               <b>Use "Ver Nota no Portal" e lance manualmente.</b>`,
+                        icon: 'warning',
+                        confirmButtonColor: '#D4AF37'
+                    });
+                } else {
+                    throw new Error(result.error || 'Erro desconhecido');
+                }
+
+            } catch(e) {
+                statusEl.classList.add('hidden');
+                btnImportar.disabled = false;
+                btnImportar.textContent = '⚡ IMPORTAR ITENS AUTOMATICAMENTE';
+
+                Swal.fire({
+                    title: 'Não foi possível importar',
+                    html: `<b>Motivo:</b> ${e.message}<br><br>
+                           Tente "Ver Nota no Portal" e lance os itens manualmente.`,
+                    icon: 'error',
+                    confirmButtonColor: '#D4AF37'
+                });
+            }
+        }
+
+        /** Renderiza a tabela de revisão de itens importados */
+        function renderItemsReview(itens) {
+            const tbody = document.getElementById('itemsTableBody');
+            tbody.innerHTML = '';
+
+            let totalGeral = 0;
+
+            itens.forEach((item, idx) => {
+                const valorNum = parseFloat(
+                    (item.total || item.valor || '0').toString().replace(/\./g,'').replace(',','.')
+                ) || 0;
+                totalGeral += valorNum;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="item-nome-cell">${escapeHtml(item.nome)}</td>
+                    <td class="item-qtd-cell">${item.qtd || '1'}</td>
+                    <td class="item-val-cell">R$ ${valorNum.toFixed(2).replace('.',',')}</td>
+                    <td>
+                        <div class="destino-toggle">
+                            <button id="btn-loja-${idx}" class="active-loja"
+                                onclick="setDestino(${idx}, 'LOJA')">LOJA</button>
+                            <button id="btn-casa-${idx}"
+                                onclick="setDestino(${idx}, 'CASA')">CASA</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+
+                // Define destino padrão
+                item._destino = 'LOJA';
+            });
+
+            document.getElementById('reviewTotalGeral').textContent =
+                'R$ ' + totalGeral.toFixed(2).replace('.', ',');
+            document.getElementById('reviewTotalItens').textContent = itens.length;
+        }
+
+        function setDestino(idx, destino) {
+            importedItems[idx]._destino = destino;
+            const btnLoja = document.getElementById(`btn-loja-${idx}`);
+            const btnCasa = document.getElementById(`btn-casa-${idx}`);
+            btnLoja.className = destino === 'LOJA' ? 'active-loja' : '';
+            btnCasa.className = destino === 'CASA' ? 'active-casa' : '';
+        }
+
+        function setAllDestino(destino) {
+            importedItems.forEach((_, idx) => setDestino(idx, destino));
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        /** Salva todos os itens importados na planilha de uma vez */
+        async function saveAllItems() {
+            if (!importedItems || importedItems.length === 0) return;
+
+            const mercado = document.getElementById('marketSelect').value;
+            const hoje    = new Date().toLocaleDateString('pt-BR');
+
+            Swal.fire({
+                title: 'Salvando itens...',
+                html: `Enviando ${importedItems.length} itens para a planilha`,
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            let erros = 0;
+            const promises = importedItems.map(async (item) => {
+                const valorNum = parseFloat(
+                    (item.total || item.valor || '0').toString().replace(/\./g,'').replace(',','.')
+                ) || 0;
+
+                const payload = {
+                    data:       hoje,
+                    nome:       item.nome,
+                    qtd:        item.qtd || '1',
+                    valor:      valorNum.toFixed(2).replace('.',','),
+                    mercado:    mercado,
+                    destino:    item._destino || 'LOJA',
+                    nfe_chave:  lastNFeData.chave  || '',
+                    nfe_numero: lastNFeData.numero || ''
+                };
+
+                try {
+                    await fetch(GAS_API, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        cache: 'no-cache',
+                        body: JSON.stringify(payload)
+                    });
+                } catch(e) {
+                    erros++;
+                }
+            });
+
+            // Envia todos em paralelo para ser mais rápido
+            await Promise.all(promises);
+
+            if (erros === 0) {
+                Swal.fire({
+                    title: '✅ Tudo salvo!',
+                    html: `<b>${importedItems.length} itens</b> foram salvos na planilha com sucesso!`,
+                    icon: 'success',
+                    confirmButtonColor: '#D4AF37',
+                    confirmButtonText: 'Concluir'
+                }).then(() => location.reload());
+            } else {
+                Swal.fire({
+                    title: 'Parcialmente salvo',
+                    html: `${importedItems.length - erros} itens salvos, ${erros} falharam. Verifique sua conexão.`,
+                    icon: 'warning',
+                    confirmButtonColor: '#D4AF37'
+                }).then(() => location.reload());
+            }
+        }
+
         function showFormFromQR() {
             comingFromQR = true;
-            document.getElementById('qr-result-screen').classList.add('hidden');
-            document.getElementById('form-screen').classList.remove('hidden');
+            showScreen('form-screen');
             document.getElementById('formTitle').innerText = 'Lançar Item da Nota';
             // Pré-preenche campos com dados da NF-e se disponíveis
             if (lastNFeData.valor) {
@@ -678,17 +1017,15 @@
 
         function showForm(title) {
             comingFromQR = false;
-            document.getElementById('menu-screen').classList.add('hidden');
-            document.getElementById('form-screen').classList.remove('hidden');
+            showScreen('form-screen');
             document.getElementById('formTitle').innerText = title;
         }
 
         function backFromForm() {
-            document.getElementById('form-screen').classList.add('hidden');
             if (comingFromQR) {
-                document.getElementById('qr-result-screen').classList.remove('hidden');
+                showScreen('qr-result-screen');
             } else {
-                document.getElementById('menu-screen').classList.remove('hidden');
+                showScreen('menu-screen');
             }
         }
 
