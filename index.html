@@ -3,614 +3,312 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NFC-e Scanner para Google Sheets</title>
-    <!-- Bibliotecas Necessárias -->
-    <script src="https://unpkg.com/html5-qrcode"></script>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <script src="https://apis.google.com/js/api.js" async defer></script>
-    
+    <title>Torneio de Vôlei - Miécimo da Silva</title>
     <style>
-        :root {
-            --primary: #2ecc71;
-            --primary-dark: #27ae60;
-            --secondary: #4a90e2;
-            --dark: #2c3e50;
-            --light: #f8f9fa;
-            --gray: #95a5a6;
-            --danger: #e74c3c;
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background-color: #f0f3f8;
-            color: var(--dark);
-            margin: 0;
-            padding: 0;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
         }
 
-        .navbar {
-            background-color: white;
-            padding: 15px 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        /* HEADER & NAVBAR */
+        header {
+            background: linear-gradient(135deg, #0e4166, #1665a0);
+            color: #fff;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        nav {
+            background-color: #092c46;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
+            justify-content: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
-        .brand {
-            font-size: 1.2rem;
+        nav a {
+            color: white;
+            padding: 15px 25px;
+            text-decoration: none;
             font-weight: bold;
-            color: var(--dark);
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            transition: background 0.3s;
         }
 
+        nav a:hover {
+            background-color: #1665a0;
+        }
+
+        /* CONTAINER PRINCIPAL */
         .container {
-            max-width: 700px;
+            max-width: 1000px;
             margin: 30px auto;
             padding: 0 20px;
-            box-sizing: border-box;
         }
 
-        .card {
-            background: white;
-            border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-            margin-bottom: 24px;
-            transition: all 0.3s ease;
-        }
-
-        .card-title {
-            margin-top: 0;
-            margin-bottom: 15px;
-            font-size: 1.15rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--dark);
-            border-bottom: 2px solid var(--light);
+        .section-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #0e4166;
+            font-size: 1.8rem;
+            position: relative;
             padding-bottom: 10px;
         }
 
-        .btn {
-            border: none;
-            padding: 12px 20px;
-            font-size: 1rem;
+        .section-title::after {
+            content: '';
+            width: 60px;
+            height: 4px;
+            background-color: #f39c12;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        section {
+            background: #fff;
+            padding: 25px;
+            margin-bottom: 30px;
             border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
         }
 
-        .btn:active { transform: scale(0.98); }
-        .btn-google { background-color: #ffffff; color: #757575; border: 1px solid #ddd; }
-        .btn-google:hover { background-color: #f7f7f7; }
-        .btn-primary { background-color: var(--primary); color: white; }
-        .btn-primary:hover { background-color: var(--primary-dark); }
-        .btn-secondary { background-color: var(--secondary); color: white; }
-        .btn-danger { background-color: var(--danger); color: white; }
-
-        #reader {
-            width: 100%;
-            border-radius: 8px;
-            overflow: hidden;
-            border: none !important;
-        }
-
-        textarea {
-            width: 100%;
-            height: 150px;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 12px;
-            font-family: monospace;
-            font-size: 0.9rem;
-            box-sizing: border-box;
-            background-color: #fafbfc;
-            resize: vertical;
-        }
-
-        textarea:focus {
-            outline: none;
-            border-color: var(--secondary);
-            background-color: #white;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
-        .status-disconnected { background-color: #fee2e2; color: #ef4444; }
-        .status-connected { background-color: #dcfce7; color: #15803d; }
-
-        .link-sefaz {
-            display: block;
-            background: #e0f2fe;
-            color: #0369a1;
-            padding: 14px;
-            border-radius: 8px;
-            text-align: center;
-            font-weight: bold;
-            text-decoration: none;
-            margin-top: 15px;
-            border: 1px dashed #0284c7;
-        }
-
-        /* Tabela de Preview */
+        /* TABELA DE CLASSIFICAÇÃO */
         .table-responsive {
             overflow-x: auto;
-            margin-top: 15px;
         }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.9rem;
+            margin-top: 15px;
         }
-        th, td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        th { background-color: var(--light); color: var(--dark); }
 
-        .hidden { display: none !important; }
-        
-        .alert {
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            margin-bottom: 15px;
+        table th, table td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
         }
-        .alert-info { background-color: #e0f2fe; color: #0369a1; }
+
+        table th {
+            background-color: #0e4166;
+            color: white;
+            font-weight: 600;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        table tr:hover {
+            background-color: #eef5fb;
+        }
+
+        .team-name {
+            text-align: left;
+            font-weight: bold;
+        }
+
+        /* CONFRONTOS / JOGOS */
+        .rodada-title {
+            background-color: #eef5fb;
+            color: #0e4166;
+            padding: 10px;
+            font-weight: bold;
+            border-left: 4px solid #1665a0;
+            margin: 20px 0 10px 0;
+        }
+
+        .match-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .match-card:last-child {
+            border-bottom: none;
+        }
+
+        .match-team {
+            width: 35%;
+            font-weight: 600;
+        }
+
+        .match-team.right {
+            text-align: right;
+        }
+
+        .match-vs {
+            width: 10%;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #888;
+            font-weight: bold;
+        }
+
+        .match-time {
+            width: 20%;
+            text-align: center;
+            font-size: 0.85rem;
+            background: #eef5fb;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #0e4166;
+            font-weight: 600;
+        }
+
+        /* INFORMAÇÕES DO LOCAL */
+        .info-box {
+            background-color: #e8f4fd;
+            border-left: 5px solid #1665a0;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #092c46;
+            color: white;
+            font-size: 0.9rem;
+            margin-top: 40px;
+        }
+
+        /* RESPONSIVIDADE CELULAR */
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.8rem; }
+            nav a { padding: 10px 12px; font-size: 0.8rem; }
+            .match-team { width: 30%; font-size: 0.9rem; }
+            .match-time { width: 30%; font-size: 0.75rem; }
+        }
     </style>
 </head>
 <body>
 
-    <div class="navbar">
-        <div class="brand">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-            NFC-e Planilha Sync
-        </div>
-        <div>
-            <span id="google-status" class="status-badge status-disconnected">Não Conectado</span>
-        </div>
-    </div>
+    <header>
+        <h1>Torneio de Vôlei</h1>
+        <p>Jogos aos Sábados • Centro Esportivo Miécimo da Silva</p>
+    </header>
+
+    <nav>
+        <a href="#classificacao">Classificação</a>
+        <a href="#confrontos">Confrontos</a>
+        <a href="#local">Local</a>
+    </nav>
 
     <div class="container">
-        
-        <!-- PASSO 0: AUTENTICAÇÃO -->
-        <div id="auth-card" class="card">
-            <div class="card-title">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                Conectar Conta Google
-            </div>
-            <p style="margin-top:0; font-size: 0.95rem; color:#555;">Para começar, conecte sua conta. O sistema criará automaticamente uma planilha chamada <strong>"NFCe_Controle_Compras"</strong> no seu Google Drive para salvar os itens de forma 100% segura.</p>
-            <button id="btn-login" class="btn btn-google">
-                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22c-.62-.62-1.05-1.39-1.05-2.19z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-                Fazer Login com o Google
-            </div>
-            <button id="btn-logout" class="btn btn-danger hidden">Desconectar Conta</button>
-        </div>
 
-        <!-- CONTEÚDO PRINCIPAL (SÓ APARECE LOGADO) -->
-        <div id="main-content" class="hidden">
+        <!-- SEÇÃO: CLASSIFICAÇÃO -->
+        <section id="classificacao">
+            <h2 class="section-title">Classificação Geral</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Pos</th>
+                            <th style="text-align: left;">Time</th>
+                            <th>Pts</th>
+                            <th>J</th>
+                            <th>SV</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td class="team-name">Time A</td><td>0</td><td>0</td><td>0</td></tr>
+                        <tr><td>2</td><td class="team-name">Time B</td><td>0</td><td>0</td><td>0</td></tr>
+                        <tr><td>3</td><td class="team-name">Time C</td><td>0</td><td>0</td><td>0</td></tr>
+                        <tr><td>4</td><td class="team-name">Time D</td><td>0</td><td>0</td><td>0</td></tr>
+                        <tr><td>5</td><td class="team-name">Time E</td><td>0</td><td>0</td><td>0</td></tr>
+                        <tr><td>6</td><td class="team-name">Time F</td><td>0</td><td>0</td><td>0</td></tr>
+                        <tr><td>7</td><td class="team-name">Time G</td><td>0</td><td>0</td><td>0</td></tr>
+                        <tr><td>8</td><td class="team-name">Time H</td><td>0</td><td>0</td><td>0</td></tr>
+                        <tr><td>9</td><td class="team-name">Time I</td><td>0</td><td>0</td><td>0</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: CONFRONTOS -->
+        <section id="confrontos">
+            <h2 class="section-title">Próximos Confrontos</h2>
+
+            <div class="rodada-title">Rodada 1 — Sábado</div>
             
-            <!-- PLANILHA DETECTADA/CRIADA -->
-            <div class="alert alert-info" id="sheet-info">
-                Identificando planilha no Google Drive...
+            <div class="match-card">
+                <div class="match-team">Time A</div>
+                <div class="match-vs">VS</div>
+                <div class="match-team right">Time B</div>
+                <div class="match-time">09:00</div>
             </div>
 
-            <!-- PASSO 1: SCANNER -->
-            <div class="card">
-                <div class="card-title">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                    1. Escanear QR Code da Nota
-                </div>
-                <div id="reader"></div>
-                <div id="resultado-scan" class="hidden">
-                    <p style="color: var(--primary-dark); font-weight: 600;">🎉 Nota Escaneada com sucesso!</p>
-                    <p style="font-size: 0.9rem;">Clique no link abaixo para abrir o site oficial da Sefaz. Lá dentro, selecione a página inteira (<strong>Ctrl + A</strong>), copie tudo (<strong>Ctrl + C</strong>) e retorne aqui para colar.</p>
-                    <a id="lnk-sefaz" href="#" target="_blank" class="link-sefaz">Abrir Consulta de Nota Sefaz ↗</a>
-                </div>
+            <div class="match-card">
+                <div class="match-team">Time C</div>
+                <div class="match-vs">VS</div>
+                <div class="match-team right">Time D</div>
+                <div class="match-time">10:15</div>
             </div>
 
-            <!-- PASSO 2: COLAR E LIMPAR DADOS -->
-            <div class="card">
-                <div class="card-title">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
-                    2. Cole o Conteúdo Copiado da Sefaz
-                </div>
-                <textarea id="txt-nfe" placeholder="Dê um Ctrl+V aqui com todo o texto copiado da página da nota fiscal..."></textarea>
-                <button id="btn-processar" class="btn btn-secondary" style="margin-top: 15px;">
-                    Limpar e Processar Dados
-                </button>
+            <div class="match-card">
+                <div class="match-team">Time E</div>
+                <div class="match-vs">VS</div>
+                <div class="match-team right">Time F</div>
+                <div class="match-time">11:30</div>
             </div>
 
-            <!-- PREVIEW DOS DADOS DA NOTA ATUAL -->
-            <div id="preview-card" class="card hidden">
-                <div class="card-title" style="color: var(--secondary);">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                    Resumo Extraído (Dados Prontos)
-                </div>
-                
-                <div class="table-responsive">
-                    <table id="tbl-preview">
-                        <thead>
-                            <tr>
-                                <th>Item / Produto</th>
-                                <th>Qtd</th>
-                                <th>Val. Unit</th>
-                                <th>Val. Total</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-
-                <div style="margin-top: 15px; padding: 12px; background: #f8fafc; border-radius: 6px; font-size: 0.9rem; line-height: 1.6;">
-                    <div><strong>Desconto Total:</strong> R$ <span id="lbl-desc">0,00</span></div>
-                    <div><strong>Valor Total Bruto:</strong> R$ <span id="lbl-tot-bruto">0,00</span></div>
-                    <div><strong style="color: var(--primary-dark);">Total a Pagar (Líquido):</strong> R$ <span id="lbl-pagar" style="font-weight: bold;">0,00</span></div>
-                </div>
-
-                <button id="btn-salvar-drive" class="btn btn-primary" style="margin-top: 15px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.2 15v3.8a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2V15"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    Gravar e Sincronizar na Planilha Google
-                </button>
+            <div class="match-card">
+                <div class="match-team">Time G</div>
+                <div class="match-vs">VS</div>
+                <div class="match-team right">Time H</div>
+                <div class="match-time">12:45</div>
             </div>
 
-        </div>
+            <div class="info-box" style="margin-top: 10px; font-size: 0.9rem;">
+                <strong>Folga na Rodada:</strong> Time I
+            </div>
+        </section>
+
+        <!-- SEÇÃO: LOCAL -->
+        <section id="local">
+            <h2 class="section-title">Local das Partidas</h2>
+            <div class="info-box">
+                <h3>📍 Quadra do Miécimo</h3>
+                <p><strong>Local:</strong> Centro Esportivo Miécimo da Silva</p>
+                <p><strong>Dia:</strong> Todos os Sábados</p>
+                <p><strong>Endereço:</strong> Rua Olinda Ellis, 470 - Campo Grande, Rio de Janeiro - RJ</p>
+            </div>
+        </section>
+
     </div>
 
-    <script>
-        // CLIENT_ID e SCOPES (Mantenha as permissões mínimas para segurança)
-        // Substitua pelo seu Client ID obtido no Console de Desenvolvedor do Google se for hospedar em produção.
-        const CLIENT_ID = 'SEU_CLIENT_ID_DO_GOOGLE_AQUI.apps.googleusercontent.com'; 
-        const SCOPES = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
+    <footer>
+        <p>&copy; Torneio de Vôlei no Miécimo — Todos os direitos reservados.</p>
+    </footer>
 
-        let tokenClient;
-        let accessToken = null;
-        let spreadsheetId = null;
-        let dadosProcessadosNota = null;
-
-        // Elementos DOM
-        const btnLogin = document.getElementById('btn-login');
-        const btnLogout = document.getElementById('btn-logout');
-        const authCard = document.getElementById('auth-card');
-        const mainContent = document.getElementById('main-content');
-        const googleStatus = document.getElementById('google-status');
-        const sheetInfo = document.getElementById('sheet-info');
-        const txtNfe = document.getElementById('txt-nfe');
-        const btnProcessar = document.getElementById('btn-processar');
-        const previewCard = document.getElementById('preview-card');
-        const btnSalvarDrive = document.getElementById('btn-salvar-drive');
-
-        // --- 1. CONFIGURAÇÃO DO GOOGLE IDENTITY SERVICES & API CLIENT ---
-        
-        function gapiStart() {
-            gapi.client.init({}).then(function() {
-                gapi.client.load('sheets', 'v4');
-                gapi.client.load('drive', 'v3');
-                verificarTokenExistente();
-            });
-        }
-
-        window.onload = function() {
-            // Inicializa o Client do Google Auth
-            tokenClient = google.accounts.oauth2.initTokenClient({
-                client_id: CLIENT_ID,
-                scope: SCOPES,
-                callback: (tokenResponse) => {
-                    if (tokenResponse.error !== undefined) {
-                        throw (tokenResponse);
-                    }
-                    accessToken = tokenResponse.access_token;
-                    localStorage.setItem('g_access_token', accessToken);
-                    configurarInterfaceLogado();
-                    inicializarOuBuscarPlanilha();
-                },
-            });
-
-            // Carrega a GAPI de forma assíncrona
-            gapi.load('client', gapiStart);
-            
-            // Inicializa o Scanner de QR Code
-            inicializarScanner();
-        };
-
-        function verificarTokenExistente() {
-            const savedToken = localStorage.getItem('g_access_token');
-            if (savedToken) {
-                accessToken = savedToken;
-                gapi.client.setToken({ access_token: accessToken });
-                configurarInterfaceLogado();
-                inicializarOuBuscarPlanilha();
-            }
-        }
-
-        btnLogin.onclick = () => {
-            // Solicita permissão / login
-            tokenClient.requestAccessToken({ prompt: 'consent' });
-        };
-
-        btnLogout.onclick = () => {
-            if (accessToken) {
-                google.accounts.oauth2.revokeToken(accessToken, () => {});
-                localStorage.removeItem('g_access_token');
-                accessToken = null;
-                window.location.reload();
-            }
-        };
-
-        function configurarInterfaceLogado() {
-            googleStatus.textContent = "Conectado com o Google";
-            googleStatus.className = "status-badge status-connected";
-            btnLogin.classList.add('hidden');
-            btnLogout.classList.remove('hidden');
-            mainContent.classList.remove('hidden');
-        }
-
-        // --- 2. GERENCIAMENTO DA PLANILHA NO DRIVE ---
-        
-        function inicializarOuBuscarPlanilha() {
-            sheetInfo.innerHTML = "🔍 Procurando planilha 'NFCe_Controle_Compras' no seu Google Drive...";
-            
-            gapi.client.drive.files.list({
-                q: "name = 'NFCe_Controle_Compras' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false",
-                fields: 'files(id, name, webViewLink)'
-            }).then(response => {
-                const files = response.result.files;
-                if (files && files.length > 0) {
-                    spreadsheetId = files[0].id;
-                    sheetInfo.innerHTML = `✅ Planilha sincronizada! <a href="${files[0].webViewLink}" target="_blank" style="color:#1d4ed8; font-weight:bold;">Clique aqui para abrir a planilha no Drive ↗</a>`;
-                } else {
-                    criarNovaPlanilha();
-                }
-            }).catch(err => {
-                console.error("Erro ao buscar planilha", err);
-                sheetInfo.innerHTML = "⚠️ Erro de autenticação ou permissão. Tente refazer o login.";
-            });
-        }
-
-        function criarNovaPlanilha() {
-            sheetInfo.innerHTML = "✨ Criando uma nova planilha no seu Drive...";
-            
-            const spreadsheetBody = {
-                properties: { title: 'NFCe_Controle_Compras' },
-                sheets: [
-                    {
-                        properties: { title: 'Itens Comprados' }
-                    },
-                    {
-                        properties: { title: 'Resumo de Notas' }
-                    }
-                ]
-            };
-
-            gapi.client.sheets.spreadsheets.create({
-                resource: spreadsheetBody,
-                fields: 'spreadsheetId,spreadsheetUrl'
-            }).then(response => {
-                spreadsheetId = response.result.spreadsheetId;
-                
-                // Configura os cabeçalhos iniciais das abas
-                const cabecalhosItens = [["Data Compra", "Produto/Item", "Quantidade", "Valor Unitário (R$)", "Valor Total Item (R$)"]];
-                const cabecalhosResumo = [["Data Compra", "Desconto Total (R$)", "Total Bruto (R$)", "Valor Pago Líquido (R$)"]];
-                
-                // Envia os cabeçalhos para o Planilhas
-                gapi.client.sheets.spreadsheets.values.batchUpdate({
-                    spreadsheetId: spreadsheetId,
-                    resource: {
-                        data: [
-                            { range: "'Itens Comprados'!A1:E1", values: cabecalhosItens },
-                            { range: "'Resumo de Notas'!A1:D1", values: cabecalhosResumo }
-                        ],
-                        valueInputOption: 'RAW'
-                    }
-                }).then(() => {
-                    sheetInfo.innerHTML = `✅ Nova planilha criada com sucesso! <a href="${response.result.spreadsheetUrl}" target="_blank" style="color:#1d4ed8; font-weight:bold;">Abrir Planilha Gerada ↗</a>`;
-                });
-            }).catch(err => {
-                console.error("Erro ao criar planilha", err);
-                sheetInfo.innerHTML = "❌ Não foi possível criar a planilha automática.";
-            });
-        }
-
-        // --- 3. SCANNER QR CODE ---
-        function inicializarScanner() {
-            const html5QrcodeScanner = new Html5QrcodeScanner(
-                "reader", { fps: 10, qrbox: 250, rememberLastUsedCamera: true }
-            );
-
-            html5QrcodeScanner.render((decodedText) => {
-                html5QrcodeScanner.clear();
-                document.getElementById('reader').style.display = 'none';
-                document.getElementById('resultado-scan').classList.remove('hidden');
-                document.getElementById('lnk-sefaz').href = decodedText;
-            });
-        }
-
-        // --- 4. INTELIGÊNCIA DE LIMPEZA E EXTRAÇÃO DOS DADOS (PARSER SEFAZ) ---
-        btnProcessar.onclick = () => {
-            const textoBruto = txtNfe.value;
-            if (!textoBruto.trim()) {
-                alert('Cole o texto da Sefaz para limpar as informações.');
-                return;
-            }
-
-            // Inicializadores da estrutura de dados solicitada
-            let itens = [];
-            let descontoTotal = 0;
-            let totalBruto = 0;
-            let valorAPagar = 0;
-
-            const linhas = textoBruto.split('
-');
-            
-            // Loop inteligente por linha para encontrar e isolar apenas o que importa
-            for (let i = 0; i < linhas.length; i++) {
-                let linha = linhas[i].trim();
-
-                // 1. Detectando Produtos através do padrão de quantidade (Ex: "Qtde.: 2", "Qtd: 1", "Qtde: 1,000")
-                if (linha.match(/(Qtde|Qtd|Qtd\.)\s*:\s*([0-9.,]+)/i)) {
-                    let nomeProduto = "Produto Desconhecido";
-                    
-                    // Captura o nome limpando códigos e espaços duplicados (Geralmente 1 ou 2 linhas acima do padrão de quantidade)
-                    if (i > 0 && linhas[i-1].trim().length > 2 && !linhas[i-1].includes(':')) {
-                        nomeProduto = linhas[i-1].trim();
-                    } else if (i > 1 && linhas[i-2].trim().length > 2 && !linhas[i-2].includes(':')) {
-                        nomeProduto = linhas[i-2].trim();
-                    }
-
-                    // Limpa códigos numéricos ou ean do início/fim do nome do produto para estética ideal na planilha
-                    nomeProduto = nomeProduto.replace(/^\d+\s*/, '').replace(/\s*\d+$/, '');
-
-                    // Captura Detalhes de Valores da Linha de Quantidade usando Regex
-                    // Exemplo de formato: "Qtde.: 1  UN: UN  Vl. Unit.: 4,50 Vl. Total: 4,50"
-                    const matchQtd = linha.match(/(?:Qtde|Qtd|Qtd\.)\s*:\s*([0-9.,]+)/i);
-                    const matchUnit = linha.match(/(?:Vl\.\s*Unit\.|Vl\s*Unitário|Unit\.)\s*:\s*([0-9.,]+)/i);
-                    const matchTotalItem = linha.match(/(?:Vl\.\s*Total|Vl\s*Total|Total)\s*:\s*([0-9.,]+)/i);
-
-                    let qtd = matchQtd ? parseFloat(matchQtd[1].replace(',', '.')) : 1;
-                    let valUnit = matchUnit ? parseFloat(matchUnit[1].replace(',', '.')) : 0;
-                    let valTotal = matchTotalItem ? parseFloat(matchTotalItem[1].replace(',', '.')) : (qtd * valUnit);
-
-                    if (valTotal > 0) {
-                        itens.push({
-                            nome: nomeProduto,
-                            quantidade: qtd,
-                            valorUnitario: valUnit,
-                            valorTotal: valTotal
-                        });
-                    }
-                }
-
-                // 2. Extraindo Totais Globais da nota fiscal
-                // Padrões comuns para Desconto
-                if (linha.match(/(Desconto|Descontos)\s*[^0-9]*\s*([0-9.,]+)/i) && descontoTotal === 0) {
-                    const m = linha.match(/(Desconto|Descontos)\s*[^0-9]*\s*([0-9.,]+)/i);
-                    descontoTotal = parseFloat(m[2].replace(',', '.'));
-                }
-                // Padrão de valor total bruto da nota (Valor Total dos Itens)
-                if (linha.match(/(Valor\s+total\s+dos\s+itens|Total\s+Bruto)\s*[^0-9]*\s*([0-9.,]+)/i) && totalBruto === 0) {
-                    const m = linha.match(/(Valor\s+total\s+dos\s+itens|Total\s+Bruto)\s*[^0-9]*\s*([0-9.,]+)/i);
-                    totalBruto = parseFloat(m[2].replace(',', '.'));
-                }
-                // Padrão de valor real pago (Valor a pagar / Valor Líquido)
-                if (linha.match(/(Valor\s+a\s+pagar|Vl\.\s+a\s+Pagar|Total\s+da\s+Nota)\s*[^0-9]*\s*([0-9.,]+)/i) && valorAPagar === 0) {
-                    const m = linha.match(/(Valor\s+a\s+pagar|Vl\.\s+a\s+Pagar|Total\s+da\s+Nota)\s*[^0-9]*\s*([0-9.,]+)/i);
-                    valorAPagar = parseFloat(m[2].replace(',', '.'));
-                }
-            }
-
-            // Fallback inteligente de cálculo caso os valores totais não venham expressos textualmente de forma clara
-            if (totalBruto === 0 && itens.length > 0) {
-                totalBruto = itens.reduce((sum, item) => sum + item.valorTotal, 0);
-            }
-            if (valorAPagar === 0) {
-                valorAPagar = totalBruto - descontoTotal;
-            }
-
-            if (itens.length === 0) {
-                alert('⚠️ Não identificamos os itens na estrutura do texto colado. Certifique-se de copiar a página inteira da nota (Ctrl+A) no site do governo.');
-                return;
-            }
-
-            // Armazena no estado global da página
-            dadosProcessadosNota = { itens, descontoTotal, totalBruto, valorAPagar };
-
-            // Renderiza o Preview na Tabela
-            const tbody = document.querySelector('#tbl-preview tbody');
-            tbody.innerHTML = '';
-            itens.forEach(item => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><strong>${item.nome}</strong></td>
-                    <td>${item.quantidade}</td>
-                    <td>R$ ${item.valorUnitario.toFixed(2).replace('.', ',')}</td>
-                    <td>R$ ${item.valorTotal.toFixed(2).replace('.', ',')}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            document.getElementById('lbl-desc').textContent = descontoTotal.toFixed(2).replace('.', ',');
-            document.getElementById('lbl-tot-bruto').textContent = totalBruto.toFixed(2).replace('.', ',');
-            document.getElementById('lbl-pagar').textContent = valorAPagar.toFixed(2).replace('.', ',');
-
-            previewCard.classList.remove('hidden');
-            previewCard.scrollIntoView({ behavior: 'smooth' });
-        };
-
-        // --- 5. ENVIO DOS DADOS FORMATADOS PARA O GOOGLE SHEETS API ---
-        btnSalvarDrive.onclick = () => {
-            if (!spreadsheetId || !dadosProcessadosNota) {
-                alert('Planilha não conectada ou dados não processados.');
-                return;
-            }
-
-            btnSalvarDrive.disabled = true;
-            btnSalvarDrive.textContent = "⏳ Enviando dados para o Google Sheets...";
-
-            const dataAtual = new Date().toLocaleDateString('pt-BR');
-
-            // 1. Prepara as linhas da aba 'Itens Comprados'
-            const linhasItens = dadosProcessadosNota.itens.map(item => [
-                dataAtual,
-                item.nome,
-                item.quantidade,
-                item.valorUnitario.toFixed(2).replace('.', ','),
-                item.valorTotal.toFixed(2).replace('.', ',')
-            ]);
-
-            // 2. Prepara a linha da aba 'Resumo de Notas'
-            const linhaResumo = [[
-                dataAtual,
-                dadosProcessadosNota.descontoTotal.toFixed(2).replace('.', ','),
-                dadosProcessadosNota.totalBruto.toFixed(2).replace('.', ','),
-                dadosProcessadosNota.valorAPagar.toFixed(2).replace('.', ',')
-            ]];
-
-            // Executa o append (inserção na próxima linha vazia) na API das duas abas
-            const promessaItens = gapi.client.sheets.spreadsheets.values.append({
-                spreadsheetId: spreadsheetId,
-                range: "'Itens Comprados'!A2",
-                valueInputOption: 'USER_ENTERED',
-                resource: { values: linhasItens }
-            });
-
-            const promessaResumo = gapi.client.sheets.spreadsheets.values.append({
-                spreadsheetId: spreadsheetId,
-                range: "'Resumo de Notas'!A2",
-                valueInputOption: 'USER_ENTERED',
-                resource: { values: linhaResumo }
-            });
-
-            Promise.all([promessaItens, promessaResumo]).then(() => {
-                alert('🚀 Sucesso! Os dados limpos foram inseridos perfeitamente na sua planilha do Google Drive.');
-                // Reseta a interface
-                txtNfe.value = '';
-                previewCard.classList.add('hidden');
-                document.getElementById('resultado-scan').classList.add('hidden');
-                document.getElementById('reader').style.display = 'block';
-                inicializarScanner(); // Reinicia o leitor para a próxima nota
-            }).catch(err => {
-                console.error("Erro ao gravar na planilha", err);
-                alert('❌ Houve um erro ao gravar os dados. Verifique a conexão.');
-            }).finally(() => {
-                btnSalvarDrive.disabled = false;
-                btnSalvarDrive.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.2 15v3.8a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2V15"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> Gravar e Sincronizar na Planilha Google`;
-            });
-        };
-    </script>
 </body>
 </html>
