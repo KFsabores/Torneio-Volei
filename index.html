@@ -1,314 +1,1207 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Torneio de Vôlei - Miécimo da Silva</title>
+    <title>Torneio de Vôlei — Miécimo da Silva</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome para ícones esportivos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        court: {
+                            dark: '#071e36',
+                            navy: '#0e4166',
+                            blue: '#1665a0',
+                            sky: '#2589d8',
+                            orange: '#f59e0b',
+                            gold: '#fbbf24',
+                            emerald: '#10b981'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
         * {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         body {
-            background-color: #f4f7f6;
-            color: #333;
-            line-height: 1.6;
+            background-color: #f0f4f8;
+            color: #1e293b;
         }
 
-        /* HEADER & NAVBAR */
-        header {
-            background: linear-gradient(135deg, #0e4166, #1665a0);
-            color: #fff;
-            padding: 40px 20px;
-            text-align: center;
+        /* Padrão sutil de linhas de quadra no Hero */
+        .hero-pattern {
+            background-color: #071e36;
+            background-image: 
+                radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 15% 80%, rgba(37, 137, 216, 0.28) 0%, transparent 50%),
+                linear-gradient(135deg, #071e36 0%, #0e4166 55%, #1665a0 100%);
         }
 
-        header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+        /* Animação suave da bola de vôlei */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(8deg); }
+        }
+        .animate-float {
+            animation: floatSlow 5s ease-in-out infinite;
         }
 
-        header p {
-            font-size: 1.1rem;
-            opacity: 0.9;
+        /* Barra de rolagem estilizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
         }
 
-        nav {
-            background-color: #092c46;
-            display: flex;
-            justify-content: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        nav a {
-            color: white;
-            padding: 15px 25px;
-            text-decoration: none;
-            font-weight: bold;
-            text-transform: uppercase;
-            font-size: 0.9rem;
-            transition: background 0.3s;
-        }
-
-        nav a:hover {
-            background-color: #1665a0;
-        }
-
-        /* CONTAINER PRINCIPAL */
-        .container {
-            max-width: 1000px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-
-        .section-title {
-            text-align: center;
-            margin-bottom: 20px;
-            color: #0e4166;
-            font-size: 1.8rem;
-            position: relative;
-            padding-bottom: 10px;
-        }
-
-        .section-title::after {
-            content: '';
-            width: 60px;
-            height: 4px;
-            background-color: #f39c12;
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            border-radius: 2px;
-        }
-
-        section {
-            background: #fff;
-            padding: 25px;
-            margin-bottom: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-        }
-
-        /* TABELA DE CLASSIFICAÇÃO */
-        .table-responsive {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-        }
-
-        table th, table td {
-            padding: 12px 15px;
-            text-align: center;
-            border-bottom: 1px solid #ddd;
-        }
-
-        table th {
-            background-color: #0e4166;
-            color: white;
-            font-weight: 600;
-        }
-
-        table tr:nth-child(even) {
-            background-color: #f8f9fa;
-        }
-
-        table tr:hover {
-            background-color: #eef5fb;
-        }
-
-        .team-name {
-            text-align: left;
-            font-weight: bold;
-        }
-
-        /* CONFRONTOS / JOGOS */
-        .rodada-title {
-            background-color: #eef5fb;
-            color: #0e4166;
-            padding: 10px;
-            font-weight: bold;
-            border-left: 4px solid #1665a0;
-            margin: 20px 0 10px 0;
-        }
-
-        .match-card {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 15px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .match-card:last-child {
-            border-bottom: none;
-        }
-
-        .match-team {
-            width: 35%;
-            font-weight: 600;
-        }
-
-        .match-team.right {
-            text-align: right;
-        }
-
-        .match-vs {
-            width: 10%;
-            text-align: center;
-            font-size: 0.85rem;
-            color: #888;
-            font-weight: bold;
-        }
-
-        .match-time {
-            width: 20%;
-            text-align: center;
-            font-size: 0.85rem;
-            background: #eef5fb;
-            padding: 4px 8px;
-            border-radius: 4px;
-            color: #0e4166;
-            font-weight: 600;
-        }
-
-        /* INFORMAÇÕES DO LOCAL */
-        .info-box {
-            background-color: #e8f4fd;
-            border-left: 5px solid #1665a0;
-            padding: 15px;
-            border-radius: 4px;
-            margin-top: 15px;
-        }
-
-        footer {
-            text-align: center;
-            padding: 20px;
-            background-color: #092c46;
-            color: white;
-            font-size: 0.9rem;
-            margin-top: 40px;
-        }
-
-        /* RESPONSIVIDADE CELULAR */
-        @media (max-width: 600px) {
-            header h1 { font-size: 1.8rem; }
-            nav a { padding: 10px 12px; font-size: 0.8rem; }
-            .match-team { width: 30%; font-size: 0.9rem; }
-            .match-time { width: 30%; font-size: 0.75rem; }
+        /* Destaque do link ativo na navbar */
+        .nav-link.active {
+            background-color: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+            border-bottom: 3px solid #f59e0b;
         }
     </style>
 </head>
-<body>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-900">
 
-    <header>
-        <h1>Torneio de Vôlei</h1>
-        <p>Jogos aos Sábados • Centro Esportivo Miécimo da Silva</p>
+    <!-- ==================== HERO HEADER ==================== -->
+    <header class="hero-pattern text-white relative overflow-hidden">
+        <!-- SVG decorativo de bola de vôlei ao fundo -->
+        <div class="pointer-events-none absolute -right-12 -top-10 opacity-10 animate-float">
+            <svg width="320" height="320" viewBox="0 0 100 100" fill="none" stroke="white" stroke-width="2.5">
+                <circle cx="50" cy="50" r="46" />
+                <path d="M50 4 C35 28, 35 72, 50 96" />
+                <path d="M10 27 C38 35, 62 35, 90 27" />
+                <path d="M10 73 C38 65, 62 65, 90 73" />
+                <path d="M22 14 C48 25, 68 45, 78 86" />
+            </svg>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 relative z-10">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="text-center md:text-left">
+                    <div class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full mb-4 uppercase tracking-wider">
+                        <i class="fa-solid fa-volleyball fa-spin" style="--fa-animation-duration: 12s;"></i>
+                        <span>Temporada 2026 • Todos os Sábados</span>
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-5xl font-black tracking-tight uppercase leading-tight">
+                        Torneio de Vôlei
+                        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400">
+                            Miécimo da Silva
+                        </span>
+                    </h1>
+                    <p class="mt-3 text-sky-100/90 text-base sm:text-lg max-w-xl">
+                        Acompanhe em tempo real a tabela de classificação (1º ao 10º), os confrontos da rodada, horários das quadras e os detalhes de cada equipe.
+                    </p>
+                </div>
+
+                <!-- Cards de Resumo Rápido no Header -->
+                <div class="grid grid-cols-3 gap-3 w-full md:w-auto">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 text-center">
+                        <div class="text-2xl sm:text-3xl font-display font-extrabold text-amber-400">10</div>
+                        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-sky-100 font-semibold mt-1">Equipes</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 text-center">
+                        <div class="text-2xl sm:text-3xl font-display font-extrabold text-emerald-400" id="header-games-count">5</div>
+                        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-sky-100 font-semibold mt-1">Jogos/Sáb</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 text-center">
+                        <div class="text-2xl sm:text-3xl font-display font-extrabold text-sky-300">G4</div>
+                        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-sky-100 font-semibold mt-1">Semifinais</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </header>
 
-    <nav>
-        <a href="#classificacao">Classificação</a>
-        <a href="#confrontos">Confrontos</a>
-        <a href="#local">Local</a>
+    <!-- ==================== BARRA DE NAVEGAÇÃO FIXA ==================== -->
+    <nav class="sticky top-0 z-40 bg-court-dark/95 backdrop-blur-md border-b border-white/10 shadow-lg">
+        <div class="max-w-6xl mx-auto px-2 sm:px-6 flex items-center justify-between overflow-x-auto">
+            <div class="flex items-center space-x-1 sm:space-x-2">
+                <a href="#classificacao" class="nav-link active flex items-center gap-2 text-white/90 hover:text-white hover:bg-white/10 px-3.5 sm:px-5 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wide transition whitespace-nowrap">
+                    <i class="fa-solid fa-trophy text-amber-400"></i>
+                    <span>Classificação</span>
+                </a>
+                <a href="#confrontos" class="nav-link flex items-center gap-2 text-white/90 hover:text-white hover:bg-white/10 px-3.5 sm:px-5 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wide transition whitespace-nowrap">
+                    <i class="fa-solid fa-calendar-days text-sky-400"></i>
+                    <span>Confrontos</span>
+                </a>
+                <a href="#equipes" class="nav-link flex items-center gap-2 text-white/90 hover:text-white hover:bg-white/10 px-3.5 sm:px-5 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wide transition whitespace-nowrap">
+                    <i class="fa-solid fa-users text-emerald-400"></i>
+                    <span>Equipes</span>
+                </a>
+                <a href="#local" class="nav-link flex items-center gap-2 text-white/90 hover:text-white hover:bg-white/10 px-3.5 sm:px-5 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wide transition whitespace-nowrap">
+                    <i class="fa-solid fa-location-dot text-rose-400"></i>
+                    <span>Local</span>
+                </a>
+            </div>
+
+            <!-- Botão Modo Organizador (Editar Placares) -->
+            <button id="toggle-admin-btn" onclick="toggleAdminMode()" class="ml-2 my-1.5 flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-xl shadow transition whitespace-nowrap cursor-pointer">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span id="admin-btn-text">Lançar Placares</span>
+            </button>
+        </div>
     </nav>
 
-    <div class="container">
+    <!-- Banner de Aviso quando o Modo Organizador está ativo -->
+    <div id="admin-banner" class="hidden bg-amber-100 border-b border-amber-300 text-amber-950 px-4 py-2.5 text-xs sm:text-sm">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-amber-600"></i>
+                <span><strong>Modo Simulador Ativo:</strong> Edite os placares nos cards de confrontos abaixo para recalcular a classificação automaticamente!</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="resetAllScores()" class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-semibold px-3 py-1 rounded-lg text-xs transition cursor-pointer">
+                    <i class="fa-solid fa-rotate-left mr-1"></i>Zerar Campeonato
+                </button>
+                <button onclick="restoreDemoScores()" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-3 py-1 rounded-lg text-xs transition cursor-pointer">
+                    Restaurar Exemplo
+                </button>
+            </div>
+        </div>
+    </div>
 
-        <!-- SEÇÃO: CLASSIFICAÇÃO -->
-        <section id="classificacao">
-            <h2 class="section-title">Classificação Geral</h2>
-            <div class="table-responsive">
-                <table>
+    <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+        <!-- ========================================================== -->
+        <!-- SEÇÃO 1: CLASSIFICAÇÃO GERAL (1 A 10)                      -->
+        <!-- ========================================================== -->
+        <section id="classificacao" class="scroll-mt-20 bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="p-6 sm:p-8 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-ranking-star"></i>
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-court-dark">
+                            Classificação Geral
+                        </h2>
+                    </div>
+                    <p class="text-slate-500 text-sm mt-1">
+                        Clique em qualquer equipe para visualizar informações detalhadas e histórico de partidas.
+                    </p>
+                </div>
+
+                <!-- Legenda de pontuação -->
+                <div class="flex flex-wrap items-center gap-2 text-xs bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-2xl text-slate-600">
+                    <span class="font-bold text-slate-800">Pontuação:</span>
+                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-semibold">2x0 = 3 pts</span>
+                    <span class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded-md font-semibold">2x1 = 2 pts</span>
+                    <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md font-semibold">1x2 = 1 pt</span>
+                </div>
+            </div>
+
+            <!-- Tabela Responsiva -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr>
-                            <th>Pos</th>
-                            <th style="text-align: left;">Time</th>
-                            <th>Pts</th>
-                            <th>J</th>
-                            <th>SV</th>
+                        <tr class="bg-court-navy text-white text-xs uppercase tracking-wider">
+                            <th class="py-3.5 px-4 text-center w-16">Pos</th>
+                            <th class="py-3.5 px-4 min-w-[200px]">Equipe</th>
+                            <th class="py-3.5 px-3 text-center bg-court-dark/40 font-extrabold text-amber-300" title="Pontos">Pts</th>
+                            <th class="py-3.5 px-3 text-center" title="Jogos Disputados">J</th>
+                            <th class="py-3.5 px-3 text-center text-emerald-300" title="Vitórias">V</th>
+                            <th class="py-3.5 px-3 text-center text-rose-300" title="Derrotas">D</th>
+                            <th class="py-3.5 px-3 text-center" title="Sets Vencidos">SV</th>
+                            <th class="py-3.5 px-4 text-center hidden sm:table-cell" title="Aproveitamento">Aprov.</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr><td>1</td><td class="team-name">Time A</td><td>0</td><td>0</td><td>0</td></tr>
-                        <tr><td>2</td><td class="team-name">Time B</td><td>0</td><td>0</td><td>0</td></tr>
-                        <tr><td>3</td><td class="team-name">Time C</td><td>0</td><td>0</td><td>0</td></tr>
-                        <tr><td>4</td><td class="team-name">Time D</td><td>0</td><td>0</td><td>0</td></tr>
-                        <tr><td>5</td><td class="team-name">Time E</td><td>0</td><td>0</td><td>0</td></tr>
-                        <tr><td>6</td><td class="team-name">Time F</td><td>0</td><td>0</td><td>0</td></tr>
-                        <tr><td>7</td><td class="team-name">Time G</td><td>0</td><td>0</td><td>0</td></tr>
-                        <tr><td>8</td><td class="team-name">Time H</td><td>0</td><td>0</td><td>0</td></tr>
-                        <tr><td>9</td><td class="team-name">Time I</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tbody id="standings-body" class="divide-y divide-slate-100 text-sm">
+                        <!-- Preenchido via JavaScript (1º ao 10º) -->
                     </tbody>
                 </table>
             </div>
-        </section>
 
-        <!-- SEÇÃO: CONFRONTOS -->
-        <section id="confrontos">
-            <h2 class="section-title">Próximos Confrontos</h2>
-
-            <div class="rodada-title">Rodada 1 — Sábado</div>
-            
-            <div class="match-card">
-                <div class="match-team">Time A</div>
-                <div class="match-vs">VS</div>
-                <div class="match-team right">Time B</div>
-                <div class="match-time">09:00</div>
-            </div>
-
-            <div class="match-card">
-                <div class="match-team">Time C</div>
-                <div class="match-vs">VS</div>
-                <div class="match-team right">Time D</div>
-                <div class="match-time">10:15</div>
-            </div>
-
-            <div class="match-card">
-                <div class="match-team">Time E</div>
-                <div class="match-vs">VS</div>
-                <div class="match-team right">Time F</div>
-                <div class="match-time">11:30</div>
-            </div>
-
-            <div class="match-card">
-                <div class="match-team">Time G</div>
-                <div class="match-vs">VS</div>
-                <div class="match-team right">Time H</div>
-                <div class="match-time">12:45</div>
-            </div>
-
-            <div class="info-box" style="margin-top: 10px; font-size: 0.9rem;">
-                <strong>Folga na Rodada:</strong> Time I
+            <!-- Rodapé da Tabela com Legendas -->
+            <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+                        <strong>1º ao 4º:</strong> Zona de Classificação (Semifinais)
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-slate-300 inline-block"></span>
+                        <strong>5º ao 10º:</strong> Fase Classificatória
+                    </span>
+                </div>
+                <div>
+                    <strong>Pts:</strong> Pontos • <strong>J:</strong> Jogos • <strong>V:</strong> Vitórias • <strong>D:</strong> Derrotas • <strong>SV:</strong> Sets Vencidos
+                </div>
             </div>
         </section>
 
-        <!-- SEÇÃO: LOCAL -->
-        <section id="local">
-            <h2 class="section-title">Local das Partidas</h2>
-            <div class="info-box">
-                <h3>📍 Quadra do Miécimo</h3>
-                <p><strong>Local:</strong> Centro Esportivo Miécimo da Silva</p>
-                <p><strong>Dia:</strong> Todos os Sábados</p>
-                <p><strong>Endereço:</strong> Rua Olinda Ellis, 470 - Campo Grande, Rio de Janeiro - RJ</p>
+        <!-- ========================================================== -->
+        <!-- SEÇÃO 2: CONFRONTOS ENTRE AS EQUIPES                       -->
+        <!-- ========================================================== -->
+        <section id="confrontos" class="scroll-mt-20 bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-volleyball"></i>
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-court-dark">
+                            Confrontos & Horários
+                        </h2>
+                    </div>
+                    <p class="text-slate-500 text-sm mt-1">
+                        Confira os duelos de cada rodada, quadra designada e horários das partidas aos sábados.
+                    </p>
+                </div>
+
+                <!-- Filtro por Equipe -->
+                <div class="flex items-center gap-2">
+                    <label for="team-filter" class="text-xs font-bold uppercase text-slate-500 whitespace-nowrap">
+                        <i class="fa-solid fa-filter mr-1"></i>Filtrar Time:
+                    </label>
+                    <select id="team-filter" onchange="renderMatches()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                        <option value="ALL">Todas as Equipes (10)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Navegador de Rodadas -->
+            <div class="flex items-center justify-between bg-slate-100 p-2 rounded-2xl mb-6">
+                <button onclick="changeRound(-1)" id="prev-round-btn" class="w-10 h-10 rounded-xl bg-white shadow-sm hover:bg-sky-50 text-court-navy flex items-center justify-center transition disabled:opacity-40 cursor-pointer">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="text-center">
+                    <div id="round-title" class="font-display font-extrabold text-lg sm:text-xl text-court-dark">
+                        Rodada 1 — Sábado
+                    </div>
+                    <div id="round-subtitle" class="text-xs text-slate-500 font-medium">
+                        Ginásio Principal e Quadra Coberta • Miécimo da Silva
+                    </div>
+                </div>
+                <button onclick="changeRound(1)" id="next-round-btn" class="w-10 h-10 rounded-xl bg-white shadow-sm hover:bg-sky-50 text-court-navy flex items-center justify-center transition disabled:opacity-40 cursor-pointer">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- Pills rápidas das rodadas -->
+            <div id="round-pills" class="flex flex-wrap justify-center gap-2 mb-6">
+                <!-- Gerado via JS -->
+            </div>
+
+            <!-- Lista de Cards de Confrontos -->
+            <div id="matches-container" class="space-y-4">
+                <!-- Preenchido via JavaScript -->
             </div>
         </section>
 
-    </div>
+        <!-- ========================================================== -->
+        <!-- SEÇÃO 3: INFORMAÇÕES DE CADA TIME                          -->
+        <!-- ========================================================== -->
+        <section id="equipes" class="scroll-mt-20">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-court-dark">
+                            Equipes Participantes
+                        </h2>
+                    </div>
+                    <p class="text-slate-500 text-sm mt-1">
+                        Conheça os 10 times na disputa. Clique em um card para abrir a ficha técnica completa da equipe.
+                    </p>
+                </div>
+                <span class="text-xs font-bold uppercase tracking-wider bg-court-navy text-white px-3.5 py-1.5 rounded-full self-start sm:self-auto">
+                    10 Times Inscritos
+                </span>
+            </div>
 
-    <footer>
-        <p>&copy; Torneio de Vôlei no Miécimo — Todos os direitos reservados.</p>
+            <!-- Grid de Cards das 10 Equipes -->
+            <div id="teams-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Preenchido via JavaScript -->
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- SEÇÃO 4: LOCAL DAS PARTIDAS                                -->
+        <!-- ========================================================== -->
+        <section id="local" class="scroll-mt-20 bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-5">
+                <!-- Informações do Local -->
+                <div class="p-6 sm:p-8 lg:col-span-3 flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 bg-rose-50 text-rose-600 font-bold text-xs px-3 py-1 rounded-full uppercase tracking-wider mb-3">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <span>Sede Oficial do Torneio</span>
+                        </div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-court-dark">
+                            Centro Esportivo Miécimo da Silva
+                        </h2>
+                        <p class="text-slate-600 mt-2 text-sm sm:text-base leading-relaxed">
+                            O maior complexo esportivo municipal da América Latina recebe todos os sábados as emoções do nosso torneio de vôlei, com estrutura profissional, arquibancadas e vestiários para atletas e torcida.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                            <div class="bg-slate-50 border border-slate-200/80 p-4 rounded-2xl">
+                                <div class="text-court-blue font-bold text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-map-pin"></i> Endereço
+                                </div>
+                                <p class="text-slate-700 text-sm mt-1 font-medium">
+                                    Rua Olinda Ellis, 470 — Campo Grande, Rio de Janeiro - RJ
+                                </p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200/80 p-4 rounded-2xl">
+                                <div class="text-amber-600 font-bold text-sm flex items-center gap-2">
+                                    <i class="fa-regular fa-clock"></i> Dias e Horários
+                                </div>
+                                <p class="text-slate-700 text-sm mt-1 font-medium">
+                                    Todos os Sábados, das 09:00 às 15:30 (5 jogos por rodada)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center gap-3">
+                        <a href="https://www.google.com/maps/search/?api=1&query=Centro+Esportivo+Miecimo+da+Silva+Rua+Olinda+Ellis+470+Campo+Grande+RJ" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-court-navy hover:bg-court-blue text-white font-bold text-sm px-5 py-3 rounded-xl shadow transition">
+                            <i class="fa-solid fa-diamond-turn-right"></i>
+                            <span>Abrir no Google Maps</span>
+                        </a>
+                        <span class="text-xs text-slate-500">
+                            <i class="fa-solid fa-circle-info mr-1 text-sky-500"></i>Chegar com 20 min de antecedência para aquecimento.
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card Visual Ilustrativo da Quadra -->
+                <div class="lg:col-span-2 bg-gradient-to-br from-court-dark via-court-navy to-court-blue p-6 sm:p-8 text-white flex flex-col justify-between relative overflow-hidden">
+                    <div class="relative z-10">
+                        <span class="text-xs uppercase tracking-widest text-amber-300 font-bold">Estrutura</span>
+                        <h3 class="font-display text-xl font-extrabold mt-1">Quadras Utilizadas</h3>
+                        <ul class="mt-4 space-y-3 text-sm">
+                            <li class="flex items-start gap-3 bg-white/10 p-3 rounded-xl backdrop-blur-sm">
+                                <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center shrink-0">Q1</span>
+                                <div>
+                                    <div class="font-bold">Quadra 1 — Ginásio Principal</div>
+                                    <div class="text-xs text-sky-100/80">Piso oficial, placar eletrônico e arquibancada coberta.</div>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3 bg-white/10 p-3 rounded-xl backdrop-blur-sm">
+                                <span class="w-7 h-7 rounded-lg bg-sky-400 text-slate-950 font-extrabold flex items-center justify-center shrink-0">Q2</span>
+                                <div>
+                                    <div class="font-bold">Quadra 2 — Ginásio Anexo</div>
+                                    <div class="text-xs text-sky-100/80">Quadra coberta oficial para jogos simultâneos.</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Desenho minimalista de quadra de vôlei em SVG -->
+                    <div class="mt-6 opacity-80">
+                        <svg viewBox="0 0 240 110" class="w-full h-auto rounded-xl border border-white/25 bg-amber-500/20 p-2">
+                            <rect x="10" y="10" width="220" height="90" fill="none" stroke="white" stroke-width="2" />
+                            <line x1="120" y1="5" x2="120" y2="105" stroke="#fbbf24" stroke-width="3" stroke-dasharray="4 2" />
+                            <line x1="85" y1="10" x2="85" y2="100" stroke="white" stroke-width="1.5" stroke-opacity="0.7" />
+                            <line x1="155" y1="10" x2="155" y2="100" stroke="white" stroke-width="1.5" stroke-opacity="0.7" />
+                            <circle cx="120" cy="55" r="4" fill="#fbbf24" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-court-dark text-white border-t border-white/10 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-sky-100/80">
+            <div class="flex items-center gap-2.5 font-display font-bold text-white">
+                <i class="fa-solid fa-volleyball text-amber-400 text-lg"></i>
+                <span>Torneio de Vôlei • Miécimo da Silva</span>
+            </div>
+            <p class="text-center sm:text-right text-xs sm:text-sm">
+                &copy; 2026 Organização do Torneio — Campo Grande, Rio de Janeiro. Todos os direitos reservados.
+            </p>
+        </div>
     </footer>
 
+    <!-- ==================== MODAL DE DETALHES DA EQUIPE ==================== -->
+    <div id="team-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm transition-opacity" onclick="closeTeamModal(event)">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 transform transition-all" onclick="event.stopPropagation()">
+            <!-- Cabeçalho Dinâmico do Modal -->
+            <div id="modal-header" class="p-6 sm:p-7 text-white relative">
+                <button onclick="closeTeamModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="flex items-center gap-4">
+                    <div id="modal-badge" class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center font-display font-black text-2xl shadow-lg">
+                        TA
+                    </div>
+                    <div>
+                        <span id="modal-rank-pill" class="inline-block bg-black/25 text-amber-300 text-xs font-bold px-3 py-0.5 rounded-full uppercase tracking-wider mb-1">
+                            1º Colocado
+                        </span>
+                        <h3 id="modal-team-name" class="font-display text-2xl sm:text-3xl font-black">Time A</h3>
+                        <p id="modal-team-origin" class="text-sm text-white/90 mt-0.5">Campo Grande • Capitão: Lucas Silva</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Corpo do Modal -->
+            <div class="p-6 sm:p-7 space-y-6">
+                <!-- Lema / Descrição -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Sobre a Equipe</div>
+                    <p id="modal-team-bio" class="text-slate-700 text-sm leading-relaxed"></p>
+                </div>
+
+                <!-- Grid com os 5 indicadores solicitados -->
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Desempenho no Torneio</div>
+                    <div class="grid grid-cols-5 gap-2 sm:gap-3 text-center">
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                            <div id="modal-stat-pts" class="font-display text-xl sm:text-2xl font-black text-amber-600">0</div>
+                            <div class="text-[11px] font-bold text-amber-900 uppercase mt-0.5">Pontos</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                            <div id="modal-stat-j" class="font-display text-xl sm:text-2xl font-black text-slate-800">0</div>
+                            <div class="text-[11px] font-bold text-slate-500 uppercase mt-0.5">Jogos</div>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+                            <div id="modal-stat-v" class="font-display text-xl sm:text-2xl font-black text-emerald-600">0</div>
+                            <div class="text-[11px] font-bold text-emerald-900 uppercase mt-0.5">Vitórias</div>
+                        </div>
+                        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+                            <div id="modal-stat-d" class="font-display text-xl sm:text-2xl font-black text-rose-600">0</div>
+                            <div class="text-[11px] font-bold text-rose-900 uppercase mt-0.5">Derrotas</div>
+                        </div>
+                        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3">
+                            <div id="modal-stat-sv" class="font-display text-xl sm:text-2xl font-black text-sky-600">0</div>
+                            <div class="text-[11px] font-bold text-sky-900 uppercase mt-0.5">Sets Venc.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jogos da Equipe -->
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Confrontos da Equipe</div>
+                    <div id="modal-team-matches" class="space-y-2.5">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT (DADOS E INTERATIVIDADE) ==================== -->
+    <script>
+        // 1. DADOS DAS 10 EQUIPES PARTICIPANTES
+        const teamsData = [
+            {
+                id: 'A',
+                name: 'Time A — Águias do Miécimo',
+                shortName: 'Time A',
+                sigla: 'AGM',
+                color: 'from-blue-600 to-indigo-800',
+                badgeBg: 'bg-blue-600',
+                captain: 'Lucas Andrade',
+                origin: 'Campo Grande - RJ',
+                bio: 'Equipe tradicional das manhãs de sábado no Miécimo, conhecida pelo saque viagem potente e bloqueio pesado na rede.'
+            },
+            {
+                id: 'B',
+                name: 'Time B — Tigres da Quadra',
+                shortName: 'Time B',
+                sigla: 'TGQ',
+                color: 'from-amber-500 to-orange-700',
+                badgeBg: 'bg-amber-500',
+                captain: 'Mariana Costa',
+                origin: 'Paciência - RJ',
+                bio: 'Time veloz com defesa incansável e contra-ataques rápidos pelas pontas. Busca o título inédito nesta temporada.'
+            },
+            {
+                id: 'C',
+                name: 'Time C — Fúria Zona Oeste',
+                shortName: 'Time C',
+                sigla: 'FZO',
+                color: 'from-emerald-600 to-teal-800',
+                badgeBg: 'bg-emerald-600',
+                captain: 'Rafael Tavares',
+                origin: 'Santa Cruz - RJ',
+                bio: 'Grupo entrosado há mais de 3 anos, destaque pelo levantamento preciso e jogadas de china e meio-de-rede.'
+            },
+            {
+                id: 'D',
+                name: 'Time D — Trovão Azul',
+                shortName: 'Time D',
+                sigla: 'TRV',
+                color: 'from-sky-500 to-cyan-700',
+                badgeBg: 'bg-sky-600',
+                captain: 'Camila Freitas',
+                origin: 'Bangu - RJ',
+                bio: 'Atual vice-campeão regional, aposta na regularidade do passe e experiência nos momentos decisivos dos sets.'
+            },
+            {
+                id: 'E',
+                name: 'Time E — Phoenix Vôlei',
+                shortName: 'Time E',
+                sigla: 'PHX',
+                color: 'from-rose-600 to-red-800',
+                badgeBg: 'bg-rose-600',
+                captain: 'Bruno Guimarães',
+                origin: 'Realengo - RJ',
+                bio: 'Equipe jovem e ofensiva que impõe ritmo acelerado desde o primeiro ponto.'
+            },
+            {
+                id: 'F',
+                name: 'Time F — Império da Rede',
+                shortName: 'Time F',
+                sigla: 'IMP',
+                color: 'from-purple-600 to-violet-800',
+                badgeBg: 'bg-purple-600',
+                captain: 'Fernanda Lima',
+                origin: 'Cosmos - RJ',
+                bio: 'Especialistas em virada de bola e volume de jogo, nunca dão um ponto por perdido.'
+            },
+            {
+                id: 'G',
+                name: 'Time G — Titãs do Saque',
+                shortName: 'Time G',
+                sigla: 'TTS',
+                color: 'from-slate-700 to-slate-900',
+                badgeBg: 'bg-slate-700',
+                captain: 'Diego Martins',
+                origin: 'Inhoaíba - RJ',
+                bio: 'Elenco alto e físico, com forte presença ofensiva na saída de rede.'
+            },
+            {
+                id: 'H',
+                name: 'Time H — Estrelas do Sul',
+                shortName: 'Time H',
+                sigla: 'EST',
+                color: 'from-teal-500 to-emerald-700',
+                badgeBg: 'bg-teal-600',
+                captain: 'Juliana Rocha',
+                origin: 'Sepetiba - RJ',
+                bio: 'União e disciplina tática marcam a equipe, que vem crescendo a cada rodada.'
+            },
+            {
+                id: 'I',
+                name: 'Time I — Vôlei Raiz CG',
+                shortName: 'Time I',
+                sigla: 'VRZ',
+                color: 'from-orange-500 to-red-700',
+                badgeBg: 'bg-orange-600',
+                captain: 'Thiago Nogueira',
+                origin: 'Campo Grande - RJ',
+                bio: 'Formado por amigos frequentadores assíduos do Miécimo da Silva, sempre com grande torcida.'
+            },
+            {
+                id: 'J',
+                name: 'Time J — Horizonte Vôlei',
+                shortName: 'Time J',
+                sigla: 'HRZ',
+                color: 'from-indigo-500 to-blue-700',
+                badgeBg: 'bg-indigo-600',
+                captain: 'Patrícia Alves',
+                origin: 'Guaratiba - RJ',
+                bio: 'Estreante na competição com elenco renovado, muita energia e excelente cobertura de ataque.'
+            }
+        ];
+
+        // 2. CONFRONTOS INICIAIS (3 RODADAS COMPLETAS COM 5 JOGOS CADA = 10 TIMES EM QUADRA)
+        const initialMatches = [
+            // RODADA 1 (Finalizada para dar vida imediata à tabela de 1 a 10)
+            { id: 1, round: 1, date: 'Sábado • Rodada 1', time: '09:00', location: 'Quadra 1 - Ginásio Principal', team1: 'A', team2: 'B', score1: 2, score2: 0 },
+            { id: 2, round: 1, date: 'Sábado • Rodada 1', time: '10:15', location: 'Quadra 1 - Ginásio Principal', team1: 'C', team2: 'D', score1: 2, score2: 1 },
+            { id: 3, round: 1, date: 'Sábado • Rodada 1', time: '11:30', location: 'Quadra 1 - Ginásio Principal', team1: 'E', team2: 'F', score1: 0, score2: 2 },
+            { id: 4, round: 1, date: 'Sábado • Rodada 1', time: '12:45', location: 'Quadra 2 - Ginásio Anexo', team1: 'G', team2: 'H', score1: 2, score2: 1 },
+            { id: 5, round: 1, date: 'Sábado • Rodada 1', time: '14:00', location: 'Quadra 2 - Ginásio Anexo', team1: 'I', team2: 'J', score1: 0, score2: 2 },
+
+            // RODADA 2 (Parcialmente disputada / Próximos jogos)
+            { id: 6, round: 2, date: 'Sábado • Rodada 2', time: '09:00', location: 'Quadra 1 - Ginásio Principal', team1: 'A', team2: 'C', score1: 2, score2: 1 },
+            { id: 7, round: 2, date: 'Sábado • Rodada 2', time: '10:15', location: 'Quadra 1 - Ginásio Principal', team1: 'F', team2: 'J', score1: 2, score2: 0 },
+            { id: 8, round: 2, date: 'Sábado • Rodada 2', time: '11:30', location: 'Quadra 1 - Ginásio Principal', team1: 'B', team2: 'G', score1: null, score2: null },
+            { id: 9, round: 2, date: 'Sábado • Rodada 2', time: '12:45', location: 'Quadra 2 - Ginásio Anexo', team1: 'D', team2: 'E', score1: null, score2: null },
+            { id: 10, round: 2, date: 'Sábado • Rodada 2', time: '14:00', location: 'Quadra 2 - Ginásio Anexo', team1: 'H', team2: 'I', score1: null, score2: null },
+
+            // RODADA 3 (Agendada)
+            { id: 11, round: 3, date: 'Sábado • Rodada 3', time: '09:00', location: 'Quadra 1 - Ginásio Principal', team1: 'F', team2: 'A', score1: null, score2: null },
+            { id: 12, round: 3, date: 'Sábado • Rodada 3', time: '10:15', location: 'Quadra 1 - Ginásio Principal', team1: 'C', team2: 'G', score1: null, score2: null },
+            { id: 13, round: 3, date: 'Sábado • Rodada 3', time: '11:30', location: 'Quadra 1 - Ginásio Principal', team1: 'J', team2: 'D', score1: null, score2: null },
+            { id: 14, round: 3, date: 'Sábado • Rodada 3', time: '12:45', location: 'Quadra 2 - Ginásio Anexo', team1: 'B', team2: 'H', score1: null, score2: null },
+            { id: 15, round: 3, date: 'Sábado • Rodada 3', time: '14:00', location: 'Quadra 2 - Ginásio Anexo', team1: 'E', team2: 'I', score1: null, score2: null }
+        ];
+
+        // Estado da Aplicação
+        let matches = [];
+        let currentRound = 2; // Abre na Rodada 2 (onde há jogos concluídos e agendados)
+        let adminMode = false;
+        const STORAGE_KEY = 'volei_miecimo_2026_matches';
+
+        // Carrega dados salvos ou usa os iniciais
+        function loadMatches() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    matches = JSON.parse(saved);
+                    return;
+                } catch (e) {
+                    console.error('Erro ao ler localStorage:', e);
+                }
+            }
+            matches = JSON.parse(JSON.stringify(initialMatches));
+        }
+
+        function saveMatches() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
+        }
+
+        // Busca objeto do time pelo ID
+        function getTeam(id) {
+            return teamsData.find(t => t.id === id);
+        }
+
+        // 3. CÁLCULO DA CLASSIFICAÇÃO (1 A 10)
+        // Regra de Vôlei Melhor de 3 sets:
+        // 2x0 -> Vencedor +3 pts, Perdedor 0 pts
+        // 2x1 -> Vencedor +2 pts, Perdedor +1 pt
+        function calculateStandings() {
+            const stats = {};
+            teamsData.forEach(t => {
+                stats[t.id] = {
+                    ...t,
+                    pts: 0,
+                    j: 0,
+                    v: 0,
+                    d: 0,
+                    sv: 0,
+                    sp: 0 // sets perdidos (para critério de desempate)
+                };
+            });
+
+            matches.forEach(m => {
+                if (m.score1 !== null && m.score2 !== null && (m.score1 > 0 || m.score2 > 0)) {
+                    const s1 = Number(m.score1);
+                    const s2 = Number(m.score2);
+                    const t1 = stats[m.team1];
+                    const t2 = stats[m.team2];
+
+                    t1.j += 1;
+                    t2.j += 1;
+                    t1.sv += s1;
+                    t1.sp += s2;
+                    t2.sv += s2;
+                    t2.sp += s1;
+
+                    if (s1 > s2) {
+                        t1.v += 1;
+                        t2.d += 1;
+                        if (s1 - s2 >= 2) {
+                            t1.pts += 3;
+                        } else {
+                            t1.pts += 2;
+                            t2.pts += 1;
+                        }
+                    } else if (s2 > s1) {
+                        t2.v += 1;
+                        t1.d += 1;
+                        if (s2 - s1 >= 2) {
+                            t2.pts += 3;
+                        } else {
+                            t2.pts += 2;
+                            t1.pts += 1;
+                        }
+                    }
+                }
+            });
+
+            // Ordenação: 1º Pontos, 2º Vitórias, 3º Sets Vencidos, 4º Saldo de Sets, 5º Ordem Alfabética
+            const sorted = Object.values(stats).sort((a, b) => {
+                if (b.pts !== a.pts) return b.pts - a.pts;
+                if (b.v !== a.v) return b.v - a.v;
+                if (b.sv !== a.sv) return b.sv - a.sv;
+                const saldoA = a.sv - a.sp;
+                const saldoB = b.sv - b.sp;
+                if (saldoB !== saldoA) return saldoB - saldoA;
+                return a.id.localeCompare(b.id);
+            });
+
+            return sorted.map((team, idx) => ({
+                ...team,
+                pos: idx + 1,
+                aprov: team.j > 0 ? Math.round((team.pts / (team.j * 3)) * 100) : 0
+            }));
+        }
+
+        // 4. RENDERIZAR TABELA DE CLASSIFICAÇÃO (1 A 10)
+        function renderStandings() {
+            const standings = calculateStandings();
+            const tbody = document.getElementById('standings-body');
+            tbody.innerHTML = '';
+
+            standings.forEach(team => {
+                const isG4 = team.pos <= 4;
+                let posBadge = `<span class="w-7 h-7 rounded-lg inline-flex items-center justify-center font-bold text-xs ${isG4 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${team.pos}º</span>`;
+
+                if (team.pos === 1) {
+                    posBadge = `<span class="w-7 h-7 rounded-lg inline-flex items-center justify-center font-black text-xs bg-amber-400 text-slate-950 shadow-sm" title="1º Lugar"><i class="fa-solid fa-trophy"></i></span>`;
+                } else if (team.pos === 2) {
+                    posBadge = `<span class="w-7 h-7 rounded-lg inline-flex items-center justify-center font-black text-xs bg-slate-300 text-slate-900" title="2º Lugar">2º</span>`;
+                } else if (team.pos === 3) {
+                    posBadge = `<span class="w-7 h-7 rounded-lg inline-flex items-center justify-center font-black text-xs bg-orange-200 text-orange-900" title="3º Lugar">3º</span>`;
+                }
+
+                const row = document.createElement('tr');
+                row.className = `hover:bg-sky-50/70 transition cursor-pointer group ${isG4 ? 'border-l-4 border-l-emerald-500' : 'border-l-4 border-l-transparent'}`;
+                row.onclick = () => openTeamModal(team.id);
+
+                row.innerHTML = `
+                    <td class="py-3.5 px-4 text-center">${posBadge}</td>
+                    <td class="py-3.5 px-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl ${team.badgeBg} text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition">
+                                ${team.sigla}
+                            </span>
+                            <div>
+                                <div class="font-bold text-slate-800 group-hover:text-court-blue transition">${team.name}</div>
+                                <div class="text-xs text-slate-400">${team.origin}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-3 text-center font-display font-black text-base text-court-dark bg-slate-50/80">${team.pts}</td>
+                    <td class="py-3.5 px-3 text-center font-semibold text-slate-600">${team.j}</td>
+                    <td class="py-3.5 px-3 text-center font-bold text-emerald-600">${team.v}</td>
+                    <td class="py-3.5 px-3 text-center font-semibold text-rose-500">${team.d}</td>
+                    <td class="py-3.5 px-3 text-center font-bold text-sky-700">${team.sv}</td>
+                    <td class="py-3.5 px-4 hidden sm:table-cell">
+                        <div class="flex items-center justify-center gap-2">
+                            <div class="w-16 bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div class="bg-court-blue h-full rounded-full" style="width: ${team.aprov}%"></div>
+                            </div>
+                            <span class="text-xs font-bold text-slate-600 w-9 text-right">${team.aprov}%</span>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // 5. RENDERIZAR CONFRONTOS ENTRE AS EQUIPES
+        function renderRoundControls() {
+            const totalRounds = 3;
+            document.getElementById('round-title').textContent = `Rodada ${currentRound} — Sábado`;
+            document.getElementById('prev-round-btn').disabled = currentRound <= 1;
+            document.getElementById('next-round-btn').disabled = currentRound >= totalRounds;
+
+            const pillsContainer = document.getElementById('round-pills');
+            pillsContainer.innerHTML = '';
+            for (let r = 1; r <= totalRounds; r++) {
+                const btn = document.createElement('button');
+                const active = r === currentRound;
+                btn.className = `px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                    active 
+                        ? 'bg-court-navy text-white shadow' 
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`;
+                btn.textContent = `Rodada ${r}`;
+                btn.onclick = () => {
+                    currentRound = r;
+                    renderMatches();
+                };
+                pillsContainer.appendChild(btn);
+            }
+        }
+
+        function changeRound(delta) {
+            const next = currentRound + delta;
+            if (next >= 1 && next <= 3) {
+                currentRound = next;
+                renderMatches();
+            }
+        }
+
+        function renderMatches() {
+            renderRoundControls();
+            const filterTeam = document.getElementById('team-filter').value;
+            const container = document.getElementById('matches-container');
+            container.innerHTML = '';
+
+            const filtered = matches.filter(m => {
+                const matchRound = filterTeam !== 'ALL' ? true : m.round === currentRound;
+                const matchTeam = filterTeam === 'ALL' || m.team1 === filterTeam || m.team2 === filterTeam;
+                return matchRound && matchTeam;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-slate-400">
+                        <i class="fa-solid fa-volleyball text-3xl mb-2"></i>
+                        <p>Nenhum confronto encontrado para este filtro.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(m => {
+                const t1 = getTeam(m.team1);
+                const t2 = getTeam(m.team2);
+                const isFinished = m.score1 !== null && m.score2 !== null;
+
+                const card = document.createElement('div');
+                card.className = 'bg-slate-50/80 hover:bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 transition shadow-xs hover:shadow-md';
+
+                // Área central de placar (normal ou modo edição)
+                let scoreBlock = '';
+                if (adminMode) {
+                    scoreBlock = `
+                        <div class="flex items-center gap-2 bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-xl">
+                            <select onchange="updateMatchScore(${m.id}, 1, this.value)" class="bg-white border border-slate-300 rounded-lg px-2 py-1 font-display font-black text-sm text-center cursor-pointer">
+                                <option value="" ${m.score1 === null ? 'selected' : ''}>-</option>
+                                <option value="0" ${m.score1 === 0 ? 'selected' : ''}>0</option>
+                                <option value="1" ${m.score1 === 1 ? 'selected' : ''}>1</option>
+                                <option value="2" ${m.score1 === 2 ? 'selected' : ''}>2</option>
+                            </select>
+                            <span class="font-bold text-slate-400 text-xs">X</span>
+                            <select onchange="updateMatchScore(${m.id}, 2, this.value)" class="bg-white border border-slate-300 rounded-lg px-2 py-1 font-display font-black text-sm text-center cursor-pointer">
+                                <option value="" ${m.score2 === null ? 'selected' : ''}>-</option>
+                                <option value="0" ${m.score2 === 0 ? 'selected' : ''}>0</option>
+                                <option value="1" ${m.score2 === 1 ? 'selected' : ''}>1</option>
+                                <option value="2" ${m.score2 === 2 ? 'selected' : ''}>2</option>
+                            </select>
+                        </div>
+                    `;
+                } else if (isFinished) {
+                    scoreBlock = `
+                        <div class="flex items-center gap-2.5 bg-court-dark text-white px-4 py-1.5 rounded-xl shadow-sm">
+                            <span class="font-display font-black text-lg ${m.score1 > m.score2 ? 'text-amber-400' : 'text-white'}">${m.score1}</span>
+                            <span class="text-xs font-bold text-slate-400">X</span>
+                            <span class="font-display font-black text-lg ${m.score2 > m.score1 ? 'text-amber-400' : 'text-white'}">${m.score2}</span>
+                        </div>
+                    `;
+                } else {
+                    scoreBlock = `
+                        <div class="px-4 py-1.5 rounded-xl bg-slate-200/80 text-slate-600 font-display font-extrabold text-xs tracking-widest">
+                            VS
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <!-- Topo do Card: Local, Horário e Status -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200/70 text-xs">
+                        <div class="flex flex-wrap items-center gap-3 text-slate-600 font-medium">
+                            <span class="inline-flex items-center gap-1.5 text-court-navy font-bold">
+                                <i class="fa-solid fa-location-dot text-rose-500"></i>
+                                <span>Local: ${m.location}</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 bg-sky-100 text-sky-900 font-bold px-2.5 py-0.5 rounded-md">
+                                <i class="fa-regular fa-clock text-sky-600"></i>
+                                <span>Horário: ${m.time}</span>
+                            </span>
+                            ${filterTeam !== 'ALL' ? `<span class="bg-slate-200 text-slate-700 font-bold px-2 py-0.5 rounded-md">Rodada ${m.round}</span>` : ''}
+                        </div>
+                        <div>
+                            ${isFinished 
+                                ? '<span class="inline-flex items-center gap-1 text-emerald-700 bg-emerald-100 font-bold px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-check-circle"></i> Encerrado</span>'
+                                : '<span class="inline-flex items-center gap-1 text-amber-800 bg-amber-100 font-bold px-2.5 py-0.5 rounded-full"><i class="fa-regular fa-calendar"></i> Agendado</span>'
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Duelo: Equipe 1 x Equipe 2 -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <!-- Equipe 1 -->
+                        <div onclick="openTeamModal('${t1.id}')" class="flex items-center justify-center sm:justify-end gap-3 w-full sm:w-5/12 cursor-pointer group">
+                            <div class="text-center sm:text-right">
+                                <div class="font-bold text-slate-800 group-hover:text-court-blue transition text-sm sm:text-base">${t1.name}</div>
+                                <div class="text-[11px] text-slate-400">Cap. ${t1.captain}</div>
+                            </div>
+                            <span class="w-10 h-10 rounded-xl ${t1.badgeBg} text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                                ${t1.sigla}
+                            </span>
+                        </div>
+
+                        <!-- Placar / VS -->
+                        <div class="flex justify-center">
+                            ${scoreBlock}
+                        </div>
+
+                        <!-- Equipe 2 -->
+                        <div onclick="openTeamModal('${t2.id}')" class="flex items-center justify-center sm:justify-start gap-3 w-full sm:w-5/12 cursor-pointer group">
+                            <span class="w-10 h-10 rounded-xl ${t2.badgeBg} text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                                ${t2.sigla}
+                            </span>
+                            <div class="text-center sm:text-left">
+                                <div class="font-bold text-slate-800 group-hover:text-court-blue transition text-sm sm:text-base">${t2.name}</div>
+                                <div class="text-[11px] text-slate-400">Cap. ${t2.captain}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 6. RENDERIZAR CARDS DE INFORMAÇÕES DE CADA TIME
+        function renderTeamsGrid() {
+            const standings = calculateStandings();
+            const grid = document.getElementById('teams-grid');
+            grid.innerHTML = '';
+
+            // Mantém ordenado de Time A a Time J na vitrine de equipes
+            const orderedTeams = [...standings].sort((a, b) => a.id.localeCompare(b.id));
+
+            orderedTeams.forEach(team => {
+                const card = document.createElement('div');
+                card.onclick = () => openTeamModal(team.id);
+                card.className = 'bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-200 overflow-hidden cursor-pointer flex flex-col justify-between group';
+
+                card.innerHTML = `
+                    <div>
+                        <!-- Faixa superior colorida do time -->
+                        <div class="bg-gradient-to-r ${team.color} p-5 text-white flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md border border-white/25 flex items-center justify-center font-display font-black text-base shadow">
+                                    ${team.sigla}
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-extrabold text-base leading-snug">${team.name}</h3>
+                                    <p class="text-xs text-white/85 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${team.origin}</p>
+                                </div>
+                            </div>
+                            <span class="bg-black/25 text-amber-300 font-display font-black text-xs px-2.5 py-1 rounded-lg">
+                                ${team.pos}º
+                            </span>
+                        </div>
+
+                        <!-- Info Capitão & Descrição -->
+                        <div class="p-5">
+                            <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+                                <span><strong class="text-slate-700">Capitão(ã):</strong> ${team.captain}</span>
+                            </div>
+                            <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                                ${team.bio}
+                            </p>
+
+                            <!-- Mini Painel com os 5 dados solicitados -->
+                            <div class="grid grid-cols-5 gap-1.5 mt-4 pt-4 border-t border-slate-100 text-center">
+                                <div class="bg-amber-50 rounded-xl py-2 px-1">
+                                    <div class="font-display font-black text-sm text-amber-600">${team.pts}</div>
+                                    <div class="text-[10px] font-bold text-slate-500 uppercase">Pts</div>
+                                </div>
+                                <div class="bg-slate-50 rounded-xl py-2 px-1">
+                                    <div class="font-display font-black text-sm text-slate-700">${team.j}</div>
+                                    <div class="text-[10px] font-bold text-slate-500 uppercase">Jogos</div>
+                                </div>
+                                <div class="bg-emerald-50 rounded-xl py-2 px-1">
+                                    <div class="font-display font-black text-sm text-emerald-600">${team.v}</div>
+                                    <div class="text-[10px] font-bold text-slate-500 uppercase">Vit.</div>
+                                </div>
+                                <div class="bg-rose-50 rounded-xl py-2 px-1">
+                                    <div class="font-display font-black text-sm text-rose-600">${team.d}</div>
+                                    <div class="text-[10px] font-bold text-slate-500 uppercase">Der.</div>
+                                </div>
+                                <div class="bg-sky-50 rounded-xl py-2 px-1">
+                                    <div class="font-display font-black text-sm text-sky-600">${team.sv}</div>
+                                    <div class="text-[10px] font-bold text-slate-500 uppercase">Sets V.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-court-blue group-hover:bg-sky-50 transition">
+                        <span>Ver ficha e confrontos</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 7. MODAL DE DETALHES DA EQUIPE
+        function openTeamModal(teamId) {
+            const standings = calculateStandings();
+            const team = standings.find(t => t.id === teamId);
+            if (!team) return;
+
+            const modal = document.getElementById('team-modal');
+            const header = document.getElementById('modal-header');
+            header.className = `p-6 sm:p-7 text-white relative bg-gradient-to-r ${team.color}`;
+
+            document.getElementById('modal-badge').textContent = team.sigla;
+            document.getElementById('modal-rank-pill').textContent = `${team.pos}º Colocado na Classificação Geral`;
+            document.getElementById('modal-team-name').textContent = team.name;
+            document.getElementById('modal-team-origin').textContent = `${team.origin} • Capitão(ã): ${team.captain}`;
+            document.getElementById('modal-team-bio').textContent = team.bio;
+
+            // Estatísticas completas
+            document.getElementById('modal-stat-pts').textContent = team.pts;
+            document.getElementById('modal-stat-j').textContent = team.j;
+            document.getElementById('modal-stat-v').textContent = team.v;
+            document.getElementById('modal-stat-d').textContent = team.d;
+            document.getElementById('modal-stat-sv').textContent = team.sv;
+
+            // Lista de confrontos daquela equipe
+            const teamMatches = matches.filter(m => m.team1 === teamId || m.team2 === teamId);
+            const matchesBox = document.getElementById('modal-team-matches');
+            matchesBox.innerHTML = '';
+
+            teamMatches.forEach(m => {
+                const t1 = getTeam(m.team1);
+                const t2 = getTeam(m.team2);
+                const finished = m.score1 !== null && m.score2 !== null;
+
+                const item = document.createElement('div');
+                item.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs';
+                item.innerHTML = `
+                    <div>
+                        <span class="font-bold text-court-navy">Rodada ${m.round}</span> • 
+                        <span class="text-slate-500">${m.location} (${m.time})</span>
+                    </div>
+                    <div class="font-bold text-slate-800 flex items-center gap-2">
+                        <span>${t1.shortName}</span>
+                        <span class="px-2 py-0.5 rounded bg-court-dark text-white font-display">
+                            ${finished ? `${m.score1} x ${m.score2}` : 'VS'}
+                        </span>
+                        <span>${t2.shortName}</span>
+                    </div>
+                `;
+                matchesBox.appendChild(item);
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeTeamModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const modal = document.getElementById('team-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // 8. MODO SIMULADOR / LANÇAMENTO DE PLACARES
+        function toggleAdminMode() {
+            adminMode = !adminMode;
+            const banner = document.getElementById('admin-banner');
+            const btnText = document.getElementById('admin-btn-text');
+
+            if (adminMode) {
+                banner.classList.remove('hidden');
+                btnText.textContent = 'Concluir Edição';
+                document.getElementById('confrontos').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                banner.classList.add('hidden');
+                btnText.textContent = 'Lançar Placares';
+            }
+            renderMatches();
+        }
+
+        function updateMatchScore(matchId, side, value) {
+            const match = matches.find(m => m.id === matchId);
+            if (!match) return;
+
+            const parsed = value === '' ? null : Number(value);
+            if (side === 1) match.score1 = parsed;
+            if (side === 2) match.score2 = parsed;
+
+            // Se um lado foi preenchido e o outro está vazio, inicializa o outro em 0 para facilitar
+            if (match.score1 !== null && match.score2 === null) match.score2 = 0;
+            if (match.score2 !== null && match.score1 === null) match.score1 = 0;
+
+            saveMatches();
+            refreshAll();
+        }
+
+        function resetAllScores() {
+            matches.forEach(m => {
+                m.score1 = null;
+                m.score2 = null;
+            });
+            saveMatches();
+            refreshAll();
+        }
+
+        function restoreDemoScores() {
+            matches = JSON.parse(JSON.stringify(initialMatches));
+            saveMatches();
+            refreshAll();
+        }
+
+        // Preenche o dropdown de filtro por equipe
+        function populateTeamFilter() {
+            const select = document.getElementById('team-filter');
+            teamsData.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.id;
+                opt.textContent = t.name;
+                select.appendChild(opt);
+            });
+        }
+
+        // Atualiza destaque da navbar ao rolar a página
+        function setupScrollSpy() {
+            const sections = ['classificacao', 'confrontos', 'equipes', 'local'];
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && window.scrollY >= el.offsetTop - 130) {
+                        current = id;
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (current && link.getAttribute('href') === `#${current}`) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        }
+
+        function refreshAll() {
+            renderStandings();
+            renderMatches();
+            renderTeamsGrid();
+        }
+
+        // Inicialização
+        window.addEventListener('DOMContentLoaded', () => {
+            loadMatches();
+            populateTeamFilter();
+            refreshAll();
+            setupScrollSpy();
+        });
+    </script>
 </body>
 </html>
